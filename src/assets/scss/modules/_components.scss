@@ -395,14 +395,16 @@
   align-items: center;
 }
 
+.panel-input.docker-image-combobox__input,
 .docker-image-combobox__input {
-  padding-right: 34px !important;
+  padding-right: 34px;
   width: 100%;
 }
 
 // room for the clear button as well as the arrow
+.panel-input.docker-image-combobox__input--clearable,
 .docker-image-combobox__input--clearable {
-  padding-right: 62px !important;
+  padding-right: 62px;
 }
 
 .docker-image-combobox--sm {

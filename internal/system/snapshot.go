@@ -168,7 +168,7 @@ func (c *Collector) Start() {
 	}()
 }
 
-// Close gracefully terminates background sampling goroutines.
+// Close gracefully terminates background sampling goroutines with a bounded wait.
 func (c *Collector) Close() {
 	c.stopOnce.Do(func() {
 		if c.cancel != nil {
@@ -176,7 +176,17 @@ func (c *Collector) Close() {
 		}
 		close(c.stopCh)
 	})
-	c.wg.Wait()
+	done := make(chan struct{})
+	go func() {
+		c.wg.Wait()
+		close(done)
+	}()
+	timer := time.NewTimer(1500 * time.Millisecond)
+	defer timer.Stop()
+	select {
+	case <-done:
+	case <-timer.C:
+	}
 }
 
 // GetSnapshot returns the most recent host snapshot immediately without blocking on I/O.

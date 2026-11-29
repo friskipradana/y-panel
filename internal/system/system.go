@@ -30,19 +30,19 @@ type NetworkIO struct {
 }
 
 type Summary struct {
-	Hostname           string    `json:"hostname"`
-	OSName             string    `json:"osName"`
-	Kernel             string    `json:"kernel"`
-	UptimeSeconds      float64   `json:"uptimeSeconds"`
-	CPUUsagePercent    float64   `json:"cpuUsagePercent"`
-	CPUTemp            float64   `json:"cpuTemp"`
-	Memory             UsageStat `json:"memory"`
-	Storage            UsageStat `json:"storage"`
-	NetworkIO          NetworkIO `json:"networkIO"`
-	DockerInstalled    bool      `json:"dockerInstalled"`
-	DockerReachable    bool      `json:"dockerReachable"`
-	DockerStatus       string    `json:"dockerStatus"`
-	IPAddresses        []string  `json:"ipAddresses"`
+	Hostname        string    `json:"hostname"`
+	OSName          string    `json:"osName"`
+	Kernel          string    `json:"kernel"`
+	UptimeSeconds   float64   `json:"uptimeSeconds"`
+	CPUUsagePercent float64   `json:"cpuUsagePercent"`
+	CPUTemp         float64   `json:"cpuTemp"`
+	Memory          UsageStat `json:"memory"`
+	Storage         UsageStat `json:"storage"`
+	NetworkIO       NetworkIO `json:"networkIO"`
+	DockerInstalled bool      `json:"dockerInstalled"`
+	DockerReachable bool      `json:"dockerReachable"`
+	DockerStatus    string    `json:"dockerStatus"`
+	IPAddresses     []string  `json:"ipAddresses"`
 }
 
 type LogEntry struct {
@@ -57,12 +57,23 @@ var (
 // DefaultCollector returns the shared background telemetry collector for non-blocking Inspect calls.
 func DefaultCollector(stateDir string) *Collector {
 	defaultCollectorMu.Lock()
-	defer defaultCollectorMu.Unlock()
+	if defaultCollector != nil {
+		c := defaultCollector
+		defaultCollectorMu.Unlock()
+		return c
+	}
+	defaultCollectorMu.Unlock()
+
+	candidate := NewCollector(stateDir, time.Second, 15*time.Second)
+
+	defaultCollectorMu.Lock()
 	if defaultCollector == nil {
-		defaultCollector = NewCollector(stateDir, time.Second, 15*time.Second)
+		defaultCollector = candidate
 		defaultCollector.Start()
 	}
-	return defaultCollector
+	c := defaultCollector
+	defaultCollectorMu.Unlock()
+	return c
 }
 
 // ShutdownCollector cleanly terminates the shared background telemetry collector.
@@ -135,13 +146,20 @@ func readUptimeSeconds() float64 {
 	return value
 }
 
-const cpuTempSensorRescanInterval = 5 * time.Minute
+const (
+	cpuTempSensorRescanInterval = 5 * time.Minute
+	cpuTempReadTTL              = 3 * time.Second
+	cpuTempSlowReadThreshold    = 150 * time.Millisecond
+)
 
 var cpuTempCache struct {
-	mu      sync.Mutex
-	hwmons  []string
-	zones   []string
-	scanned time.Time
+	mu          sync.Mutex
+	hwmons      []string
+	zones       []string
+	scanned     time.Time
+	lastVal     float64
+	lastReadAt  time.Time
+	backoffTill time.Time
 }
 
 func cpuTempSensorPaths(forceRescan bool) (hwmons, zones []string) {
@@ -177,6 +195,21 @@ func readValidCPUTempFile(path string) (float64, bool, error) {
 }
 
 func readCPUTemp() float64 {
+	now := time.Now()
+	cpuTempCache.mu.Lock()
+	if !cpuTempCache.backoffTill.IsZero() && now.Before(cpuTempCache.backoffTill) {
+		val := cpuTempCache.lastVal
+		cpuTempCache.mu.Unlock()
+		return val
+	}
+	if !cpuTempCache.lastReadAt.IsZero() && now.Sub(cpuTempCache.lastReadAt) < cpuTempReadTTL {
+		val := cpuTempCache.lastVal
+		cpuTempCache.mu.Unlock()
+		return val
+	}
+	cpuTempCache.mu.Unlock()
+
+	started := time.Now()
 	hwmons, zones := cpuTempSensorPaths(false)
 	readFrom := func(paths []string) (float64, bool, bool) {
 		var missing bool
@@ -192,23 +225,35 @@ func readCPUTemp() float64 {
 		return 0, false, missing
 	}
 
+	var result float64
 	if v, ok, missing := readFrom(hwmons); ok {
-		return v
+		result = v
 	} else if missing {
 		hwmons, zones = cpuTempSensorPaths(true)
 		if v, ok, _ := readFrom(hwmons); ok {
-			return v
+			result = v
 		}
 	}
-	if v, ok, missing := readFrom(zones); ok {
-		return v
-	} else if missing {
-		_, zones = cpuTempSensorPaths(true)
-		if v, ok, _ := readFrom(zones); ok {
-			return v
+	if result == 0 {
+		if v, ok, missing := readFrom(zones); ok {
+			result = v
+		} else if missing {
+			_, zones = cpuTempSensorPaths(true)
+			if v, ok, _ := readFrom(zones); ok {
+				result = v
+			}
 		}
 	}
-	return 0
+
+	elapsed := time.Since(started)
+	cpuTempCache.mu.Lock()
+	cpuTempCache.lastVal = result
+	cpuTempCache.lastReadAt = time.Now()
+	if elapsed > cpuTempSlowReadThreshold {
+		cpuTempCache.backoffTill = cpuTempCache.lastReadAt.Add(cpuTempSensorRescanInterval)
+	}
+	cpuTempCache.mu.Unlock()
+	return result
 }
 
 type cpuTimes struct {
@@ -283,7 +328,24 @@ func readStorageUsage(target string) UsageStat {
 	return readStorageUsagePlatform(target)
 }
 
+const ipAddressesCacheTTL = 5 * time.Second
+
+var ipAddressesCache struct {
+	mu       sync.Mutex
+	ips      []string
+	cachedAt time.Time
+}
+
 func readIPAddresses() []string {
+	now := time.Now()
+	ipAddressesCache.mu.Lock()
+	if !ipAddressesCache.cachedAt.IsZero() && now.Sub(ipAddressesCache.cachedAt) < ipAddressesCacheTTL {
+		out := append([]string(nil), ipAddressesCache.ips...)
+		ipAddressesCache.mu.Unlock()
+		return out
+	}
+	ipAddressesCache.mu.Unlock()
+
 	ifaces, err := net.Interfaces()
 	if err != nil {
 		return []string{}
@@ -314,6 +376,10 @@ func readIPAddresses() []string {
 			result = append(result, fmt.Sprintf("%s (%s)", ip.String(), iface.Name))
 		}
 	}
+	ipAddressesCache.mu.Lock()
+	ipAddressesCache.ips = append([]string(nil), result...)
+	ipAddressesCache.cachedAt = time.Now()
+	ipAddressesCache.mu.Unlock()
 	return result
 }
 

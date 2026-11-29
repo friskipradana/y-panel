@@ -651,11 +651,7 @@ button:focus-visible,
 
 .panel-check__box:focus-visible {
   outline: none;
-  &:focus,
-  &:focus-visible {
-    background: var(--panel-field-focus);
-    border-color: var(--focus-ring);
-  }
+  border-color: var(--focus-ring);
   box-shadow: 0 0 0 3px
     color-mix(in srgb, var(--panel-primary-text) 25%, transparent);
 }

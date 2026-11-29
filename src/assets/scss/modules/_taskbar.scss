@@ -15,7 +15,9 @@
   background: var(--tb-bg);
   backdrop-filter: blur(20px);
   border-bottom: 1px solid var(--tb-border);
-  transition: background 250ms, border-color 250ms;
+  transition:
+    background 250ms,
+    border-color 250ms;
   user-select: none;
 }
 
@@ -99,7 +101,11 @@
 
   &--selected {
     background: color-mix(in srgb, var(--panel-primary-bg) 80%, transparent);
-    border-color: color-mix(in srgb, var(--panel-primary-text) 30%, transparent);
+    border-color: color-mix(
+      in srgb,
+      var(--panel-primary-text) 30%,
+      transparent
+    );
     color: var(--win-text);
 
     .taskbar-lang-item__code {
@@ -317,7 +323,11 @@
     border-left-color: var(--panel-primary-text);
 
     &:hover {
-      background: color-mix(in srgb, var(--panel-primary-bg) 50%, var(--panel-surface-hover));
+      background: color-mix(
+        in srgb,
+        var(--panel-primary-bg) 50%,
+        var(--panel-surface-hover)
+      );
     }
   }
 
@@ -378,7 +388,10 @@
     color: var(--text-secondary);
     cursor: pointer;
     opacity: 0;
-    transition: opacity 120ms ease, color 120ms ease, background 120ms ease;
+    transition:
+      opacity 120ms ease,
+      color 120ms ease,
+      background 120ms ease;
 
     &:hover {
       background: var(--panel-surface);
@@ -390,7 +403,6 @@
     opacity: 1;
   }
 }
-
 
 .profile-btn {
   display: flex;
@@ -416,7 +428,6 @@
 .profile-btn:disabled {
   cursor: wait;
 }
-
 
 .profile-menu-drawer {
   position: fixed;
@@ -501,10 +512,9 @@
   color: var(--panel-danger-text);
 }
 
-.profile-menu-btn-danger:hover {
-  background: var(--panel-danger-bg) !important;
+.profile-menu-btn.profile-menu-btn-danger:hover {
+  background: var(--panel-danger-bg);
 }
-
 
 // View menu of the taskbar: size, order and place of the desktop icons
 .taskbar-view-wrapper {
@@ -625,7 +635,6 @@
     color: var(--text-secondary);
   }
 }
-
 
 @media (max-width: 600px) {
   .taskbar {

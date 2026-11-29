@@ -508,7 +508,11 @@
   &:hover,
   &:focus-visible {
     background: color-mix(in srgb, var(--terminal-bright-white) 8%, transparent);
-    outline: none;
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--terminal-blue);
+    outline-offset: -2px;
   }
 }
 
@@ -538,7 +542,7 @@
   border: 1px solid color-mix(in srgb, var(--terminal-bright-white) 14%, transparent);
   background: color-mix(in srgb, var(--terminal-bright-white) 4%, transparent);
   color: var(--terminal-chrome-fg-strong);
-  font-family: 'JetBrains Mono', monospace;
+  font-family: var(--font-mono);
   font-size: 12px;
   outline: none;
 
@@ -614,7 +618,11 @@
 .ht-presets-menu__item:hover:not(:disabled),
 .ht-presets-menu__item:focus-visible {
   background: color-mix(in srgb, var(--terminal-bright-white) 8%, transparent);
-  outline: none;
+}
+
+.ht-presets-menu__item:focus-visible {
+  outline: 2px solid var(--terminal-blue);
+  outline-offset: -2px;
 }
 
 .ht-presets-menu__item:disabled {

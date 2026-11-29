@@ -22,8 +22,8 @@ interface WindowStore {
   globalFontIndex: number;
   globalTerminalFontSize: number;
 
-  openWindow: (kind: WindowKind, params?: Record<string, any>) => string;
-  updateWindowParams: (id: string, params: Record<string, any>) => void;
+  openWindow: (kind: WindowKind, params?: Record<string, unknown>) => string;
+  updateWindowParams: (id: string, params: Record<string, unknown>) => void;
   closeWindow: (id: string) => void;
   focusWindow: (id: string) => void;
   minimizeWindow: (id: string) => void;
