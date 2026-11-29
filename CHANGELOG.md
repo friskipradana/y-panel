@@ -2,6 +2,21 @@
 
 Semua perubahan penting pada Reneo dicatat di berkas ini.
 
+## [1.92.0] - 2026-11-29
+
+3 perubahan, utamanya sync desktop/dock preferences to server, add dock size option, harden CI/CD & release scripts.
+
+### Fitur baru
+- **panel,ci:** Sync desktop/dock preferences to server, add dock size option, harden CI/CD & release scripts ([`6b246b4`](https://github.com/friskipradana/y-panel/commit/6b246b4))
+
+### Perbaikan
+- **panel,system:** Replace undefined docker tokens & glow, fix focus rings, cache slow VM sensors and bound collector shutdown ([`319a8ce`](https://github.com/friskipradana/y-panel/commit/319a8ce))
+
+### Pemeliharaan
+- **antislop:** Drop banner comments and em dashes, type auth errors, keyboard focus on menu items, stop studio scheduler on shutdown ([`8121a96`](https://github.com/friskipradana/y-panel/commit/8121a96))
+
+**Semua perubahan**: https://github.com/friskipradana/y-panel/compare/v1.91.0...v1.92.0
+
 ## [1.91.0] - 2026-11-28
 
 The window is called Dokumentasi & Artikel, and generated guides carry a screenshot of the feature.
