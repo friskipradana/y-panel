@@ -4,6 +4,7 @@ import { toast } from 'sonner'
 import {
   ArrowDownAZ,
   Check,
+  FolderPlus,
   Grid2x2,
   LayoutGrid,
   Move,
@@ -89,6 +90,8 @@ export function DesktopContextMenu({ x, y, onClose, role }: DesktopContextMenuPr
     setAlignToGrid,
     setFreeWidgets,
     setEditing,
+    setOpenFolderId,
+    createFolder,
     sort,
     reset,
   } = useDesktopIconStore()
@@ -257,6 +260,17 @@ export function DesktopContextMenu({ x, y, onClose, role }: DesktopContextMenuPr
       </div>
 
       <div>
+        <MenuItem
+          icon={<FolderPlus size={13} />}
+          label={t('desktop.folder.new')}
+          disabled={!show}
+          onClick={() => {
+            const id = createFolder(t('desktop.folder.defaultName'))
+            setOpenFolderId(id)
+            toast.success(t('desktop.folder.created'))
+            onClose()
+          }}
+        />
         <MenuItem
           icon={<Move size={13} />}
           label={t('desktop.view.editMode')}

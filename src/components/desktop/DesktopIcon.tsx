@@ -10,9 +10,10 @@ interface Props {
   app: AppShortcut
   /** Arranging the icons: a press picks the icon up instead of opening the app */
   editing?: boolean
+  dropActive?: boolean
 }
 
-export function DesktopIcon({ app, editing = false }: Props) {
+export function DesktopIcon({ app, editing = false, dropActive = false }: Props) {
   const { t } = useI18n()
   const { openWindow } = useWindowStore()
   const desktopIconStyle = useThemeStore((s) => s.desktopIconStyle)
@@ -128,7 +129,9 @@ export function DesktopIcon({ app, editing = false }: Props) {
       className={`group flex ${sizeConfig.btnWidth} flex-col items-center gap-1 rounded-xl p-1.5 active:scale-95 ${isDark ? 'hover:bg-white/10' : 'hover:bg-black/5'} focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--panel-primary-solid)] select-none ${editing ? 'cursor-grab' : 'cursor-pointer'} transition-colors duration-150`}
     >
       <div
-        className={`flex ${sizeConfig.boxSize} items-center justify-center transition-all duration-150 ${iconContainerClass}`}
+        className={`flex ${sizeConfig.boxSize} items-center justify-center transition-all duration-150 ${iconContainerClass} ${
+          dropActive ? 'scale-110 ring-2 ring-[var(--panel-primary-solid)]' : ''
+        }`}
       >
         <AppIcon
           kind={app.windowId || app.id}

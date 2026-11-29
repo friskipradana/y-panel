@@ -3,6 +3,7 @@ import { create } from 'zustand'
 import { getWallpaper, updateWallpaper } from '@/api/agent'
 import { getMyPreferences, putMyPreferences } from '@/api/system'
 import { useWindowStore } from './windowStore'
+import { useDesktopIconStore, type DesktopFolder } from './desktopIconStore'
 import {
   applyCustomColorVars,
   clearCustomColorVars,
@@ -158,6 +159,7 @@ interface StoredTheme {
   dockStyle?: DockStyle
   dockSize?: DockSize
   autoHideDock?: boolean
+  desktopFolders?: DesktopFolder[]
   desktopIconSize?: DesktopIconSize
   desktopIconFontSize?: DesktopIconFontSize
   desktopIconFontWeight?: DesktopIconFontWeight
@@ -235,7 +237,7 @@ interface ThemeStore {
   getBackgroundStyle: () => React.CSSProperties
 }
 
-const THEME_DEFAULTS: Required<Omit<StoredTheme, 'updatedAt' | 'autoHideDock'>> = {
+const THEME_DEFAULTS: Required<Omit<StoredTheme, 'updatedAt' | 'autoHideDock' | 'desktopFolders'>> = {
   mode: 'light',
   colorTheme: 'blue',
   customThemeColor: DEFAULT_CUSTOM_THEME_COLOR,
@@ -314,6 +316,7 @@ const scheduleRemotePrefsSync = () => {
     const payload = loadStored(activeUserScope)
     delete payload.customImageUrl
     payload.autoHideDock = useWindowStore.getState().autoHideDock
+    payload.desktopFolders = useDesktopIconStore.getState().folders
     void putMyPreferences(payload as Record<string, unknown>).catch(() => {})
   }, 400)
 }
@@ -723,6 +726,9 @@ export const useThemeStore = create<ThemeStore>((set, get) => {
           if (typeof merged.autoHideDock === 'boolean') {
             useWindowStore.getState().setAutoHideDock(merged.autoHideDock)
           }
+          if (Array.isArray(merged.desktopFolders)) {
+            useDesktopIconStore.getState().hydrateFolders(merged.desktopFolders)
+          }
         } finally {
           applyingRemotePrefs = false
         }
@@ -851,4 +857,12 @@ useWindowStore.subscribe((state) => {
   lastAutoHideDock = state.autoHideDock
   if (applyingRemotePrefs) return
   persist({ autoHideDock: state.autoHideDock })
+})
+
+let lastDesktopFolders = useDesktopIconStore.getState().folders
+useDesktopIconStore.subscribe((state) => {
+  if (state.folders === lastDesktopFolders) return
+  lastDesktopFolders = state.folders
+  if (applyingRemotePrefs) return
+  persist({ desktopFolders: state.folders })
 })
