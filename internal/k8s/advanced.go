@@ -213,7 +213,7 @@ func TriggerCronJob(ctx context.Context, kubeconfig, namespace, name string) (st
 	return strings.TrimSpace(string(raw)), nil
 }
 
-// --- Helm Manager ---
+// Helm Manager
 
 func findHelmBin() (string, error) {
 	if p, err := exec.LookPath("helm"); err == nil {

@@ -84,7 +84,7 @@ export function CloudflareTab({ cloudflare }: { cloudflare: CloudflareSettings }
                 <span className="text-[var(--text-secondary)] text-[11.5px]">Account ID</span>
                 <div className="flex items-center gap-1.5">
                   <code className="panel-mono font-semibold text-[var(--win-text)] text-[11.5px]">
-                    {cf.accountId || "—"}
+                    {cf.accountId || "-"}
                   </code>
                   {cf.accountId && (
                     <IconButton

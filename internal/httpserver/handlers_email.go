@@ -187,7 +187,7 @@ func (s *Server) handleTestEmailSettings(w http.ResponseWriter, r *http.Request)
 			return
 		}
 
-		if err := sendViaMailChannels(cfg, fromAddr, toAddr, "Reneo Email Server — Pesan Uji", "Email uji dari Reneo berhasil dikirim melalui Cloudflare Email Worker pada domain "+cfg.Domain+"."); err != nil {
+		if err := sendViaMailChannels(cfg, fromAddr, toAddr, "Reneo Email Server, Pesan Uji", "Email uji dari Reneo berhasil dikirim melalui Cloudflare Email Worker pada domain "+cfg.Domain+"."); err != nil {
 			s.writeJSON(w, http.StatusBadGateway, jsonResponse{
 				"error": "Pengiriman via Cloudflare Worker/MailChannels gagal: " + err.Error() + ". Untuk mengirim email keluar secara stabil, silakan pilih 'Relay SMTP / MTA Lokal' dan masukkan host SMTP relay.",
 			})
@@ -218,7 +218,7 @@ func (s *Server) handleTestEmailSettings(w http.ResponseWriter, r *http.Request)
 			smtpPass,
 			fromAddr,
 			toAddr,
-			"Reneo Email Server — Pesan Uji",
+			"Reneo Email Server, Pesan Uji",
 			"Email uji dari Reneo berhasil dikirim melalui metode "+strings.ToUpper(cfg.Method)+" pada domain "+cfg.Domain+".",
 			false,
 		)

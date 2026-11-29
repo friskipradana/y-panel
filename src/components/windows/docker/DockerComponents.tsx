@@ -4,7 +4,7 @@ import { STATE_STYLES } from './constants'
 import { Badge } from '@/components/ui/Badge'
 import { useI18n } from '@/lib/i18n'
 
-// ── StatusBadge ───────────────────────────────────────────────
+// StatusBadge
 export function StatusBadge({ state }: { state: Container['State'] }) {
   const stateStyle = STATE_STYLES[state] ?? STATE_STYLES.dead
   return (
@@ -30,7 +30,7 @@ export function StatusPill({ state }: { state: string }) {
   )
 }
 
-// ── MetaChip ──────────────────────────────────────────────────
+// MetaChip
 export function MetaChip({
   label,
   value,
@@ -48,7 +48,7 @@ export function MetaChip({
   )
 }
 
-// ── DeployStep ────────────────────────────────────────────────
+// DeployStep
 export function DeployStep({ label, delay }: { label: string; delay: number }) {
   const [visible, setVisible] = useState(false)
   const [done, setDone] = useState(false)

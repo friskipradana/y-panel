@@ -163,7 +163,7 @@ export function CreatePlanBasicsSection({
           <div className="p-2.5 rounded-lg border border-[var(--win-border)] bg-[var(--win-bg)] flex flex-col sm:flex-row sm:items-center justify-between gap-2">
             <div className="space-y-0.5">
               <div className="font-medium text-[var(--win-text)]">
-                Diskon Tahunan (%) — Fitur &amp; Kuota 100% Identik
+                Diskon Tahunan (%), Fitur &amp; Kuota 100% Identik
               </div>
               <div className="text-[11px] font-mono text-[var(--text-secondary)]">
                 Tahunan: Rp {computeAnnualPrice(Math.max(0, priceAmount), annualDiscountPercent).toLocaleString('id-ID')}/thn

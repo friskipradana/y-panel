@@ -16,6 +16,7 @@ export interface PickedElement {
   href: string | null
 }
 
+// Runs inside the user's page, where panel CSS tokens do not exist, so the highlight color is literal.
 const BRIDGE = `
 (function () {
   var on = false, last = null;

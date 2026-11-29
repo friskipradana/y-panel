@@ -9,7 +9,7 @@ Here is the requested JSON:
 {
   "client_name": "Budi Santoso",
   "client_company": "Restoran Nusantara",
-  "title": "Website Restoran & Reservasi — Paket Lengkap",
+  "title": "Website Restoran & Reservasi, Paket Lengkap",
   "summary": "Pembuatan website restoran dengan menu digital dan reservasi meja.",
   "dp_percent": "50%",
   "discount": "Rp 0",

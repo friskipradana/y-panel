@@ -12,7 +12,7 @@ import (
 func registerTerminalTools(s *Server) {
 	s.Register(Tool{
 		Name:        "terminal_exec",
-		Description: "Execute a shell command on the server and return its output. Commands run as the panel-agent process user. Timeout is 60 seconds. Use with care — prefer specific tools when available.",
+		Description: "Execute a shell command on the server and return its output. Commands run as the panel-agent process user. Timeout is 60 seconds. Use with care, prefer specific tools when available.",
 		InputSchema: InputSchema{
 			Type: "object",
 			Properties: map[string]Property{

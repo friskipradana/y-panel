@@ -5,7 +5,7 @@ export const DEFAULTS: Record<
   WindowKind,
   { title: string; width: number; height: number; singleton?: boolean }
 > = {
-  // XL — Data & Grid Workstation (1040 x 528)
+  // XL: Data & Grid Workstation (1040 x 528)
   apps: { title: 'Docker', width: 1040, height: 528, singleton: true },
   kubernetes: { title: 'Kubernetes', width: 1080, height: 580, singleton: true },
   backups: { title: 'Backup & Restore', width: 1020, height: 560, singleton: true },
@@ -22,7 +22,7 @@ export const DEFAULTS: Record<
   'dev-desk': { title: 'Dev Desk', width: 1080, height: 600, singleton: true },
   'page-studio': { title: 'Page Studio', width: 1080, height: 600, singleton: true },
 
-  // L — Management & Monitoring (880 x 530)
+  // L: Management & Monitoring (880 x 530)
   system: { title: 'System Info', width: 880, height: 530, singleton: true },
   'system-logs': { title: 'System Logs', width: 880, height: 530, singleton: true },
   'file-manager': { title: 'File Manager', width: 880, height: 530, singleton: true },
@@ -32,13 +32,13 @@ export const DEFAULTS: Record<
   email: { title: 'Email', width: 880, height: 530, singleton: true },
   docs: { title: 'Docs & Articles', width: 880, height: 530, singleton: true },
 
-  // M — Terminal & 2-Column Gauge/Stats (840 x 540)
+  // M: Terminal & 2-Column Gauge/Stats (840 x 540)
   kvm: { title: 'KVM Host Display', width: 980, height: 620, singleton: true },
   speedtest: { title: 'Speed Test', width: 840, height: 540, singleton: true },
   'host-terminal': { title: 'Host Terminal', width: 840, height: 540, singleton: true },
   terminal: { title: 'Terminal', width: 640, height: 400, singleton: true },
 
-  // S — Compact Utility & Dialogs (540 x 580)
+  // S: Compact Utility & Dialogs (540 x 580)
   profile: { title: 'Profile & Integrasi', width: 540, height: 580, singleton: true },
   widgets: { title: 'Widgets', width: 640, height: 530, singleton: true },
   changelog: { title: 'Changelog', width: 580, height: 580, singleton: true },

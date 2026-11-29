@@ -8,7 +8,7 @@ import (
 	"time"
 )
 
-// ─── Payment Transactions ────────────────────────────────────────────────────
+// Payment Transactions
 
 // PaymentTransaction represents a pending/completed payment record.
 type PaymentTransaction struct {

@@ -138,7 +138,7 @@ func (s *Service) Stop() {
 
 func (s *Service) ready() bool { return s != nil && s.db != nil && s.db.IsConnected() }
 
-// ─── Channels ─────────────────────────────────────────────────────────────────
+// Channels
 
 // Channel gives the working channel of a kind, or nil when it is switched off or not set up. The answer is kept for ten
 // seconds, so a burst of messages does not read and decrypt the token for each one.
@@ -290,7 +290,7 @@ func (s *Service) ConfigureTelegram(ctx context.Context, token *string, enabled 
 	return nil
 }
 
-// ─── Queueing ─────────────────────────────────────────────────────────────────
+// Queueing
 
 // Emit queues an event for everyone it concerns who has a channel that is on, and wakes the worker so it leaves at once.
 // It never fails the caller: a notice that cannot be queued is logged and the work that caused it goes on.
@@ -466,7 +466,7 @@ func randomHex(n int) string {
 	return hex.EncodeToString(raw)
 }
 
-// ─── Linking an account to Telegram ───────────────────────────────────────────
+// Linking an account to Telegram
 
 const codeAlphabet = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"
 
@@ -535,7 +535,7 @@ func (s *Service) CheckTelegramLink(ctx context.Context, userID int64) (bool, er
 	return rec != nil && rec.VerifiedAt != nil && rec.LinkCode == "", nil
 }
 
-// ─── Detectors ────────────────────────────────────────────────────────────────
+// Detectors
 
 // LoadDetectors puts the saved thresholds on the detectors
 func (s *Service) LoadDetectors() error {
@@ -758,7 +758,7 @@ func roundDuration(d time.Duration) string {
 	return fmt.Sprintf("%d jam %d menit", int(d/time.Hour), int(d%time.Hour/time.Minute))
 }
 
-// ─── Signing in from a new device ─────────────────────────────────────────────
+// Signing in from a new device
 
 // Fingerprint names a device: the network of the address and the kind of browser, not the address itself
 func Fingerprint(ip, userAgent string) string {

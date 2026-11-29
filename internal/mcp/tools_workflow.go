@@ -16,7 +16,7 @@ import (
 
 // registerWorkflowTools registers high-level automation and workflow tools.
 func registerWorkflowTools(s *Server, client *apiClient, cfg Config) {
-	// ── 1. quick_deploy_static ───────────────────────────────────────────────
+	// 1. quick_deploy_static
 	s.Register(Tool{
 		Name:        "quick_deploy_static",
 		Description: "One-click deployment of a static HTML webpage/project. Creates the project files, launches a local web server (PM2/Python), and optionally hooks up a Cloudflare Tunnel ingress route & creates the DNS CNAME record.",
@@ -185,7 +185,7 @@ func registerWorkflowTools(s *Server, client *apiClient, cfg Config) {
 		return string(b), nil
 	})
 
-	// ── 2. pm2_list ──────────────────────────────────────────────────────────
+	// 2. pm2_list
 	s.Register(Tool{
 		Name:        "pm2_list",
 		Description: "List all PM2 managed processes and web applications on the server with runtime metrics (status, memory, CPU, port, uptime).",
@@ -240,7 +240,7 @@ func registerWorkflowTools(s *Server, client *apiClient, cfg Config) {
 		return string(resBytes), nil
 	})
 
-	// ── 3. pm2_restart ───────────────────────────────────────────────────────
+	// 3. pm2_restart
 	s.Register(Tool{
 		Name:        "pm2_restart",
 		Description: "Restart a PM2 managed process or application by name or ID (e.g. 'antrian-app', 'all').",
@@ -271,7 +271,7 @@ func registerWorkflowTools(s *Server, client *apiClient, cfg Config) {
 		return strings.TrimSpace(string(out)), nil
 	})
 
-	// ── 4. pm2_logs ──────────────────────────────────────────────────────────
+	// 4. pm2_logs
 	s.Register(Tool{
 		Name:        "pm2_logs",
 		Description: "Retrieve recent stdout and stderr logs for a PM2 application.",
@@ -314,7 +314,7 @@ func registerWorkflowTools(s *Server, client *apiClient, cfg Config) {
 		return strings.TrimSpace(string(out)), nil
 	})
 
-	// ── 5. service_manage ────────────────────────────────────────────────────
+	// 5. service_manage
 	s.Register(Tool{
 		Name:        "service_manage",
 		Description: "Check status or control system services (cloudflared, docker, nginx, reneo, redis, postgresql).",
@@ -360,7 +360,7 @@ func registerWorkflowTools(s *Server, client *apiClient, cfg Config) {
 		return output, nil
 	})
 
-	// ── 6. network_ports_list ────────────────────────────────────────────────
+	// 6. network_ports_list
 	s.Register(Tool{
 		Name:        "network_ports_list",
 		Description: "Inspect open listening TCP ports on the server and find available free ports for running new apps.",

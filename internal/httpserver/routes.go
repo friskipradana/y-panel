@@ -9,7 +9,7 @@ import (
 
 // routes registers all HTTP route handlers on the server mux.
 func (s *Server) routes() {
-	// ── Public ──────────────────────────────────────────────────────────────
+	// Public
 	s.mux.HandleFunc("GET /healthz", s.handleHealthz)
 	s.mux.HandleFunc("GET /api/v1/frontend/revision", s.handleFrontendRevision)
 	s.mux.HandleFunc("GET /api/v1/mcp-catalog", s.handleMCPCatalog)
@@ -30,7 +30,7 @@ func (s *Server) routes() {
 	s.mux.Handle("GET /api/v1/settings/wallpaper", s.requireAuthV2(http.HandlerFunc(s.handleGetWallpaper)))
 	s.mux.Handle("POST /api/v1/settings/wallpaper", s.requireAuthV2(http.HandlerFunc(s.handleUpdateWallpaper)))
 
-	// ── Auth ─────────────────────────────────────────────────────────────────
+	// Auth
 	s.mux.HandleFunc("GET /api/v1/setup/status", s.handleSetupStatus)
 	s.mux.HandleFunc("POST /api/v1/setup/initialize", s.handleInitializeSetup)
 	s.mux.HandleFunc("POST /api/v1/auth/login", s.handleLoginV2)
@@ -39,12 +39,12 @@ func (s *Server) routes() {
 	s.mux.Handle("POST /api/v1/settings/panel-primary/reset-password", s.requireRole(auth.SuperadminRole, s.requireCapability(auth.CapabilityPanelPrimaryReset, http.HandlerFunc(s.handleResetPrimaryPanelPassword))))
 	s.mux.Handle("POST /api/v1/settings/database/reset-password", s.requireRole(auth.SuperadminRole, http.HandlerFunc(s.handleResetDatabasePassword)))
 
-	// ── API Tokens (MCP access) ───────────────────────────────────────────────
+	// API Tokens (MCP access)
 	s.mux.Handle("GET /api/v1/me/api-tokens", s.requireAuthV2(http.HandlerFunc(s.handleListAPITokens)))
 	s.mux.Handle("POST /api/v1/me/api-tokens", s.requireAuthV2(http.HandlerFunc(s.handleCreateAPIToken)))
 	s.mux.Handle("DELETE /api/v1/me/api-tokens/{id}", s.requireAuthV2(http.HandlerFunc(s.handleDeleteAPIToken)))
 
-	// ── Model Context Protocol (MCP) Streamable HTTP & SSE ────────────────────
+	// Model Context Protocol (MCP) Streamable HTTP & SSE
 	s.mux.HandleFunc("/mcp", s.handleMCP)
 	s.mux.HandleFunc("/mcp/", s.handleMCP)
 	s.mux.HandleFunc("/sse", s.handleMCP)
@@ -53,7 +53,7 @@ func (s *Server) routes() {
 	s.mux.HandleFunc("/api/v1/mcp/", s.handleMCP)
 
 
-	// ── Users (admin+) ────────────────────────────────────────────────────────
+	// Users (admin+)
 	s.mux.Handle("GET /api/v1/users", s.requireRole(auth.AdminRole, http.HandlerFunc(s.handleListUsers)))
 	s.mux.Handle("GET /api/v1/users/table", s.requireRole(auth.AdminRole, http.HandlerFunc(s.handleUsersTable)))
 	s.mux.Handle("POST /api/v1/users", s.requireRole(auth.AdminRole, http.HandlerFunc(s.handleCreateUser)))
@@ -70,7 +70,7 @@ func (s *Server) routes() {
 	s.mux.Handle("GET /api/v1/users/{id}/quota", s.requireRole(auth.AdminRole, s.requireUserScope(http.HandlerFunc(s.handleGetUserQuota))))
 	s.mux.Handle("PATCH /api/v1/users/{id}/quota", s.requireRole(auth.AdminRole, s.requireUserScope(http.HandlerFunc(s.handleUpdateUserQuota))))
 
-	// ── Cloudflare (per-user) ─────────────────────────────────────────────────
+	// Cloudflare (per-user)
 	s.mux.Handle("GET /api/v1/me/cloudflare", s.requireAuthV2(http.HandlerFunc(s.handleGetCFConfig)))
 	s.mux.Handle("POST /api/v1/me/cloudflare", s.requireAuthV2(http.HandlerFunc(s.handleSetCFConfig)))
 	s.mux.Handle("DELETE /api/v1/me/cloudflare", s.requireAuthV2(http.HandlerFunc(s.handleDeleteCFConfig)))
@@ -98,7 +98,7 @@ func (s *Server) routes() {
 	s.mux.Handle("DELETE /api/v1/cloudflare/tunnel-profiles/{profileId}", s.requireAuthV2(http.HandlerFunc(s.handleDeleteCloudflareTunnelProfile)))
 	s.mux.Handle("GET /api/v1/cloudflare/tunnel-profiles/{profileId}/routes", s.requireAuthV2(http.HandlerFunc(s.handleCloudflareTunnelProfileRoutes)))
 
-	// ── Projects ──────────────────────────────────────────────────────────────
+	// Projects
 	s.mux.Handle("GET /api/v1/projects", s.requireAuthV2(http.HandlerFunc(s.handleListProjects)))
 	s.mux.Handle("GET /api/v1/projects/attention-summary", s.requireAuthV2(http.HandlerFunc(s.handleProjectAttentionSummary)))
 	s.mux.Handle("POST /api/v1/projects", s.requireAuthV2(http.HandlerFunc(s.handleCreateProject)))
@@ -111,14 +111,14 @@ func (s *Server) routes() {
 	s.mux.Handle("POST /api/v1/projects/{id}/rebuild", s.requireAuthV2(http.HandlerFunc(s.handleRebuildProject)))
 	s.mux.Handle("GET /api/v1/projects/{id}/logs", s.requireAuthV2(http.HandlerFunc(s.handleProjectLogs)))
 
-	// ── Tunnels ───────────────────────────────────────────────────────────────
+	// Tunnels
 	s.mux.Handle("GET /api/v1/tunnels", s.requireAuthV2(http.HandlerFunc(s.handleListTunnels)))
 	s.mux.Handle("POST /api/v1/tunnels", s.requireAuthV2(http.HandlerFunc(s.handleCreateTunnel)))
 	s.mux.Handle("GET /api/v1/tunnels/{id}", s.requireAuthV2(http.HandlerFunc(s.handleGetTunnel)))
 	s.mux.Handle("PUT /api/v1/tunnels/{id}", s.requireAuthV2(http.HandlerFunc(s.handleUpdateTunnel)))
 	s.mux.Handle("DELETE /api/v1/tunnels/{id}", s.requireAuthV2(http.HandlerFunc(s.handleDeleteTunnel)))
 
-	// ── Docs ──────────────────────────────────────────────────────────────────
+	// Docs
 	s.mux.Handle("GET /api/v1/docs", s.requireAuthV2(http.HandlerFunc(s.handleListDocs)))
 	s.mux.Handle("POST /api/v1/docs", s.requireRole(auth.AdminRole, http.HandlerFunc(s.handleCreateDoc)))
 	s.mux.Handle("POST /api/v1/docs/ai-generate", s.requireRole(auth.AdminRole, http.HandlerFunc(s.handleGenerateDocWithAI)))
@@ -130,13 +130,13 @@ func (s *Server) routes() {
 	s.mux.Handle("PATCH /api/v1/docs/{id}", s.requireRole(auth.AdminRole, http.HandlerFunc(s.handleUpdateDoc)))
 	s.mux.Handle("DELETE /api/v1/docs/{id}", s.requireRole(auth.AdminRole, http.HandlerFunc(s.handleDeleteDoc)))
 
-	// ── Notifications ────────────────────────────────────────────────────────
+	// Notifications
 	s.mux.Handle("GET /api/v1/notifications", s.requireAuthV2(http.HandlerFunc(s.handleListNotifications)))
 	s.mux.Handle("GET /api/v1/notifications/ws", s.requireAuthV2(http.HandlerFunc(s.handleNotificationsWebSocket)))
 	s.mux.Handle("POST /api/v1/notifications/{id}/read", s.requireAuthV2(http.HandlerFunc(s.handleMarkNotificationRead)))
 	s.mux.Handle("POST /api/v1/notifications/read-all", s.requireAuthV2(http.HandlerFunc(s.handleMarkAllNotificationsRead)))
 
-	// ── System / Settings ─────────────────────────────────────────────────────
+	// System / Settings
 	s.mux.Handle("GET /api/v1/system/summary", s.requireAuthV2(http.HandlerFunc(s.handleSystemSummary)))
 	s.mux.Handle("GET /api/v1/system/history", s.requireRole(auth.SuperadminRole, http.HandlerFunc(s.handleSystemHistory)))
 	s.mux.Handle("GET /api/v1/me/widgets", s.requireAuthV2(http.HandlerFunc(s.handleGetMyWidgets)))
@@ -311,7 +311,7 @@ func (s *Server) routes() {
 	s.mux.Handle("POST /api/v1/settings/panel-port", s.requireRole(auth.SuperadminRole, s.requireCapability(auth.CapabilitySystemSettingsWrite, http.HandlerFunc(s.handleUpdatePanelPort))))
 	s.mux.Handle("POST /api/v1/settings/panel-origins", s.requireRole(auth.SuperadminRole, s.requireCapability(auth.CapabilitySystemSettingsWrite, http.HandlerFunc(s.handleUpdatePanelOrigins))))
 
-	// ── Kubernetes ───────────────────────────────────────────────────────────
+	// Kubernetes
 	s.mux.Handle("GET /api/v1/k8s/status", s.requireRole(auth.AdminRole, http.HandlerFunc(s.handleK8sStatus)))
 	s.mux.Handle("POST /api/v1/k8s/clusters", s.requireRole(auth.AdminRole, http.HandlerFunc(s.handleK8sCreateCluster)))
 	s.mux.Handle("DELETE /api/v1/k8s/clusters/{clusterId}", s.requireRole(auth.AdminRole, http.HandlerFunc(s.handleK8sDeleteCluster)))
@@ -409,7 +409,7 @@ func (s *Server) routes() {
 	s.mux.Handle("DELETE /api/v1/devdesk/todos/{id}", s.requireAuthV2(http.HandlerFunc(s.handleDeleteDevTodo)))
 	s.mux.HandleFunc("GET /api/v1/public/devdesk/{token}", s.handlePublicDevDoc)
 
-	// ── Page Studio (Landing Pages & Documentation Builder) ───────────────────
+	// Page Studio (Landing Pages & Documentation Builder)
 	s.mux.Handle("GET /api/v1/studio/pages", s.requireAuthV2(http.HandlerFunc(s.handleStudioListPages)))
 	s.mux.Handle("POST /api/v1/studio/pages", s.requireAuthV2(http.HandlerFunc(s.handleStudioCreatePage)))
 	s.mux.Handle("PUT /api/v1/studio/pages/{id}", s.requireAuthV2(http.HandlerFunc(s.handleStudioUpdatePage)))
@@ -427,12 +427,12 @@ func (s *Server) routes() {
 	s.mux.Handle("DELETE /api/v1/studio/schedules/{id}", s.requireAuthV2(http.HandlerFunc(s.handleStudioDeleteSchedule)))
 	s.mux.HandleFunc("GET /api/v1/public/pages/{slug}", s.handlePublicStudioPage)
 
-	// ── Payment Gateway Settings ─────────────────────────────────────────────
+	// Payment Gateway Settings
 	s.mux.Handle("GET /api/v1/settings/payment", s.requireRole(auth.SuperadminRole, http.HandlerFunc(s.handleGetPaymentSettings)))
 	s.mux.Handle("POST /api/v1/settings/payment", s.requireRole(auth.SuperadminRole, s.requireCapability(auth.CapabilitySystemSettingsWrite, http.HandlerFunc(s.handleUpdatePaymentSettings))))
 	s.mux.Handle("POST /api/v1/settings/payment/test", s.requireRole(auth.SuperadminRole, http.HandlerFunc(s.handleTestPaymentGateway)))
 
-	// ── Notification Listener (Android) ──────────────────────────────────────
+	// Notification Listener (Android)
 	s.mux.Handle("GET /api/v1/notification-devices", s.requireRole(auth.AdminRole, http.HandlerFunc(s.handleListNotificationDevices)))
 	s.mux.Handle("POST /api/v1/notification-devices", s.requireRole(auth.AdminRole, http.HandlerFunc(s.handleRegisterNotificationDevice)))
 	s.mux.Handle("PUT /api/v1/notification-devices/{deviceId}", s.requireRole(auth.AdminRole, http.HandlerFunc(s.handleUpdateNotificationDevice)))
@@ -441,7 +441,7 @@ func (s *Server) routes() {
 	s.mux.Handle("GET /api/v1/captured-notifications", s.requireRole(auth.AdminRole, http.HandlerFunc(s.handleListCapturedNotifications)))
 	s.mux.Handle("GET /api/v1/captured-notifications/ws", s.requireRole(auth.AdminRole, http.HandlerFunc(s.handleCapturedNotificationsWS)))
 
-	// ── Notification Webhook (Public — secured via API key in header) ────────
+	// Notification Webhook (Public: secured via API key in header)
 	s.mux.HandleFunc("POST /api/v1/webhooks/notifications", s.handleNotificationWebhook)
 	// the listener app asks only for the address of the webhooks, so the shorter one reaches the same place
 	s.mux.HandleFunc("POST /api/v1/webhooks", s.handleNotificationWebhook)
@@ -450,7 +450,7 @@ func (s *Server) routes() {
 	s.mux.HandleFunc("POST /api/v1/public/notify/whatsapp-cloud/webhook", s.handleCloudWebhook)
 	s.mux.HandleFunc("POST /api/v1/public/notify/waha/webhook", s.handleWahaWebhook)
 
-	// ── Files ────────────────────────────────────────────────────────────────
+	// Files
 	s.mux.Handle("GET /api/v1/files/root-access/status", s.requireAuthV2(http.HandlerFunc(s.handleFileRootAccessStatus)))
 	s.mux.Handle("POST /api/v1/files/root-access/verify", s.requireAuthV2(http.HandlerFunc(s.handleFileRootAccessVerify)))
 	s.mux.Handle("POST /api/v1/files/root-access/revoke", s.requireAuthV2(http.HandlerFunc(s.handleFileRootAccessRevoke)))
@@ -470,7 +470,7 @@ func (s *Server) routes() {
 	s.mux.Handle("POST /api/v1/files/compress", s.requireCapability(auth.CapabilityFilesWrite, http.HandlerFunc(s.handleFileManagerCompress)))
 	s.mux.Handle("POST /api/v1/files/extract", s.requireCapability(auth.CapabilityFilesExtract, http.HandlerFunc(s.handleFileManagerExtract)))
 
-	// ── Containers ────────────────────────────────────────────────────────────
+	// Containers
 	s.mux.Handle("GET /api/v1/containers", s.requireAuthV2(http.HandlerFunc(s.handleContainersList)))
 	s.mux.Handle("GET /api/v1/containers/table", s.requireAuthV2(http.HandlerFunc(s.handleContainersTable)))
 	s.mux.Handle("GET /api/v1/containers/owners", s.requireAuthV2(http.HandlerFunc(s.handleContainerOwners)))
@@ -487,7 +487,7 @@ func (s *Server) routes() {
 	s.mux.Handle("GET /api/v1/containers/{id}/logs/ws", s.requireAuthV2(http.HandlerFunc(s.handleContainerLogsSocket)))
 	s.mux.Handle("GET /api/v1/docker/version", s.requireAuthV2(http.HandlerFunc(s.handleDockerVersion)))
 
-	// ── Docker Networks & Images & Templates ──────────────────────────────────
+	// Docker Networks & Images & Templates
 	s.mux.Handle("GET /api/v1/docker/networks", s.requireAuthV2(http.HandlerFunc(s.handleDockerNetworksList)))
 	s.mux.Handle("GET /api/v1/docker/networks/suggest-ip", s.requireAuthV2(http.HandlerFunc(s.handleDockerSuggestStaticIP)))
 	s.mux.Handle("POST /api/v1/docker/networks", s.requireCapability(auth.CapabilityDockerNetworkManage, http.HandlerFunc(s.handleDockerNetworkCreate)))
@@ -503,7 +503,7 @@ func (s *Server) routes() {
 	s.mux.Handle("PUT /api/v1/docker/templates/{id}", s.requireCapability(auth.CapabilityDockerTemplateManage, http.HandlerFunc(s.handleDockerTemplateUpdate)))
 	s.mux.Handle("DELETE /api/v1/docker/templates/{id}", s.requireCapability(auth.CapabilityDockerTemplateManage, http.HandlerFunc(s.handleDockerTemplateDelete)))
 
-	// ── App Catalog & Installed App Windows ───────────────────────────────────
+	// App Catalog & Installed App Windows
 	s.mux.Handle("GET /api/v1/app-catalog", s.requireAuthV2(http.HandlerFunc(s.handleAppCatalogList)))
 	s.mux.Handle("POST /api/v1/app-catalog/catalog", s.requireRole(auth.SuperadminRole, http.HandlerFunc(s.handleCreateCustomCatalogApp)))
 	s.mux.Handle("DELETE /api/v1/app-catalog/catalog/{id}", s.requireRole(auth.SuperadminRole, http.HandlerFunc(s.handleDeleteCustomCatalogApp)))
@@ -537,7 +537,7 @@ func (s *Server) routes() {
 	s.mux.Handle("GET /api/v1/public/app-orders/{publicId}/invoice", http.HandlerFunc(s.handlePublicAppLicenseInvoice))
 	s.mux.Handle("/api/v1/app-catalog/proxy/", s.requireAuthV2(s.appCatalogProxy()))
 
-	// ── Terminal ──────────────────────────────────────────────────────────────
+	// Terminal
 	s.mux.Handle("GET /api/v1/me/toolchain", s.requireCapability(auth.CapabilityTerminalAccess, http.HandlerFunc(s.handleToolchainStatus)))
 	s.mux.Handle("PUT /api/v1/me/toolchain/prefs", s.requireCapability(auth.CapabilityTerminalAccess, http.HandlerFunc(s.handleToolchainPrefs)))
 	s.mux.Handle("POST /api/v1/me/toolchain/install", s.requireCapability(auth.CapabilityTerminalAccess, s.handleToolchainRun(false)))
@@ -563,10 +563,10 @@ func (s *Server) routes() {
 	s.mux.Handle("DELETE /api/v1/terminal/presets/{id}", s.requireAuthV2(http.HandlerFunc(s.handleDeleteTerminalPreset)))
 	s.mux.Handle("POST /api/v1/terminal/presets/reset", s.requireAuthV2(http.HandlerFunc(s.handleResetTerminalPresets)))
 
-	// ── Network tools (widgets) ───────────────────────────────────────────────
+	// Network tools (widgets)
 	s.mux.Handle("POST /api/v1/tools/ping", s.requireAuthV2(http.HandlerFunc(s.handlePing)))
 
-	// ── Speed test ────────────────────────────────────────────────────────────
+	// Speed test
 	s.mux.Handle("GET /api/v1/speedtest/download", s.requireAuthV2(http.HandlerFunc(s.handleSpeedtestDownload)))
 	s.mux.Handle("POST /api/v1/speedtest/upload", s.requireAuthV2(http.HandlerFunc(s.handleSpeedtestUpload)))
 	s.mux.Handle("GET /api/v1/speedtest/ping", s.requireAuthV2(http.HandlerFunc(s.handleSpeedtestPing)))
@@ -593,7 +593,7 @@ func (s *Server) routes() {
 	s.mux.Handle("DELETE /api/v1/email/inbox/{id}", s.requireAuthV2(http.HandlerFunc(s.handleDeleteInboxMessage)))
 	s.mux.Handle("POST /api/v1/email/inbox/sync", s.requireAuthV2(http.HandlerFunc(s.handleSyncInbox)))
 
-	// ── Performance & Metrics (Superadmin only) ──────────────────────────────
+	// Performance & Metrics (Superadmin only)
 	s.mux.Handle("GET /api/v1/system/metrics/app", s.requireRole(auth.SuperadminRole, http.HandlerFunc(s.handleAppMetrics)))
 	s.mux.Handle("GET /api/v1/system/metrics/prometheus", s.requireRole(auth.SuperadminRole, http.HandlerFunc(s.handlePrometheusMetrics)))
 

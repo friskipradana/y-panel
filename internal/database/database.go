@@ -16,7 +16,7 @@ import (
 	_ "github.com/lib/pq"
 )
 
-// ─── Config ──────────────────────────────────────────────────────────────────
+// Config
 
 // Config holds PostgreSQL connection parameters.
 type Config struct {
@@ -24,7 +24,7 @@ type Config struct {
 	DSN     string // PostgreSQL connection string: postgres://user:pass@host:5432/dbname?sslmode=disable
 }
 
-// ─── Manager ─────────────────────────────────────────────────────────────────
+// Manager
 
 // Manager is the central database access object.
 type Manager struct {
@@ -100,7 +100,7 @@ func (m *Manager) DB() *sql.DB {
 	return m.db
 }
 
-// ─── Status ──────────────────────────────────────────────────────────────────
+// Status
 
 type Status struct {
 	Enabled            bool   `json:"enabled"`
@@ -215,7 +215,7 @@ func (m *Manager) EnsureLogicalDatabase(dbName string) error {
 	return err
 }
 
-// ─── Schema ──────────────────────────────────────────────────────────────────
+// Schema
 
 func (m *Manager) ensureSchema() error {
 	if m.db == nil {
@@ -223,7 +223,7 @@ func (m *Manager) ensureSchema() error {
 	}
 
 	stmts := []string{
-		// ── Users ──────────────────────────────────────────────────────────
+		// Users
 		`CREATE TABLE IF NOT EXISTS users (
 			id            BIGSERIAL PRIMARY KEY,
 			username      VARCHAR(80)  NOT NULL UNIQUE,
@@ -284,7 +284,7 @@ func (m *Manager) ensureSchema() error {
 			updated_at    TIMESTAMPTZ NOT NULL DEFAULT NOW()
 		)`,
 
-		// ── Projects ───────────────────────────────────────────────────────
+		// Projects
 		`CREATE TABLE IF NOT EXISTS projects (
 			id            BIGSERIAL PRIMARY KEY,
 			user_id       BIGINT       NOT NULL REFERENCES users(id) ON DELETE CASCADE,
@@ -357,7 +357,7 @@ func (m *Manager) ensureSchema() error {
 			created_at   TIMESTAMPTZ  NOT NULL DEFAULT NOW()
 		)`,
 
-		// ── Tunnels ────────────────────────────────────────────────────────
+		// Tunnels
 		`CREATE TABLE IF NOT EXISTS tunnels (
 			id            BIGSERIAL PRIMARY KEY,
 			user_id       BIGINT       NOT NULL REFERENCES users(id) ON DELETE CASCADE,
@@ -372,7 +372,7 @@ func (m *Manager) ensureSchema() error {
 			created_at    TIMESTAMPTZ  NOT NULL DEFAULT NOW(),
 			updated_at    TIMESTAMPTZ  NOT NULL DEFAULT NOW()
 		)`,
-		// ── Schema migrations (idempotent) ──────────────────────────────────────
+		// Schema migrations (idempotent)
 		`ALTER TABLE tunnels ADD COLUMN IF NOT EXISTS cf_zone_id VARCHAR(64)`,
 		`CREATE INDEX IF NOT EXISTS idx_tunnels_user_id    ON tunnels(user_id)`,
 		`CREATE INDEX IF NOT EXISTS idx_tunnels_project_id ON tunnels(project_id)`,
@@ -388,7 +388,7 @@ func (m *Manager) ensureSchema() error {
 		`CREATE INDEX IF NOT EXISTS idx_tunnel_logs_tunnel_id   ON tunnel_logs(tunnel_id)`,
 		`CREATE INDEX IF NOT EXISTS idx_tunnel_logs_created_at  ON tunnel_logs(created_at)`,
 
-		// ── Domains ────────────────────────────────────────────────────────
+		// Domains
 		`CREATE TABLE IF NOT EXISTS domain_records (
 			id                 BIGSERIAL PRIMARY KEY,
 			user_id            BIGINT       NOT NULL REFERENCES users(id) ON DELETE CASCADE,
@@ -402,7 +402,7 @@ func (m *Manager) ensureSchema() error {
 			updated_at         TIMESTAMPTZ  NOT NULL DEFAULT NOW()
 		)`,
 
-		// ── Docker Services ────────────────────────────────────────────────
+		// Docker Services
 		`CREATE TABLE IF NOT EXISTS docker_services (
 			id             BIGSERIAL PRIMARY KEY,
 			user_id        BIGINT       NOT NULL REFERENCES users(id) ON DELETE CASCADE,
@@ -418,7 +418,7 @@ func (m *Manager) ensureSchema() error {
 			updated_at     TIMESTAMPTZ  NOT NULL DEFAULT NOW()
 		)`,
 
-		// ── Notifications ──────────────────────────────────────────────────
+		// Notifications
 		`CREATE TABLE IF NOT EXISTS notifications (
 			id         BIGSERIAL PRIMARY KEY,
 			user_id    BIGINT      NOT NULL REFERENCES users(id) ON DELETE CASCADE,
@@ -431,7 +431,7 @@ func (m *Manager) ensureSchema() error {
 		)`,
 		`CREATE INDEX IF NOT EXISTS idx_notifications_user_id ON notifications(user_id, is_read)`,
 
-		// ── Runtime Logs ──────────────────────────────────────────────────
+		// Runtime Logs
 		`CREATE TABLE IF NOT EXISTS runtime_logs (
 			id         BIGSERIAL PRIMARY KEY,
 			service    VARCHAR(80) NOT NULL DEFAULT 'panel',
@@ -445,7 +445,7 @@ func (m *Manager) ensureSchema() error {
 		`CREATE INDEX IF NOT EXISTS idx_runtime_logs_created_at ON runtime_logs(created_at)`,
 		`CREATE INDEX IF NOT EXISTS idx_runtime_logs_service    ON runtime_logs(service)`,
 
-		// ── Changelog ─────────────────────────────────────────────────────
+		// Changelog
 		`CREATE TABLE IF NOT EXISTS changelog_entries (
 			id          BIGSERIAL PRIMARY KEY,
 			version     VARCHAR(32)  NOT NULL,
@@ -456,7 +456,7 @@ func (m *Manager) ensureSchema() error {
 			UNIQUE(version, title)
 		)`,
 
-		// ── Settings Audit ────────────────────────────────────────────────
+		// Settings Audit
 		`CREATE TABLE IF NOT EXISTS settings_audit (
 			id          BIGSERIAL PRIMARY KEY,
 			user_id     BIGINT      REFERENCES users(id) ON DELETE SET NULL,
@@ -467,7 +467,7 @@ func (m *Manager) ensureSchema() error {
 		)`,
 		`CREATE INDEX IF NOT EXISTS idx_settings_audit_created_at ON settings_audit(created_at)`,
 
-		// ── Terminal Presets ──────────────────────────────────────────────
+		// Terminal Presets
 		`CREATE TABLE IF NOT EXISTS terminal_presets (
 			id         BIGSERIAL PRIMARY KEY,
 			user_id    BIGINT       REFERENCES users(id) ON DELETE CASCADE,
@@ -479,7 +479,7 @@ func (m *Manager) ensureSchema() error {
 		)`,
 		`CREATE INDEX IF NOT EXISTS idx_terminal_presets_sort ON terminal_presets(sort_order, id)`,
 
-		// ── Payment Plans (Phase 2+ feature) ─────────────────────────────
+		// Payment Plans (Phase 2+ feature)
 		`CREATE TABLE IF NOT EXISTS payment_plans (
 			id             BIGSERIAL PRIMARY KEY,
 			name           VARCHAR(80)  NOT NULL,
@@ -492,7 +492,7 @@ func (m *Manager) ensureSchema() error {
 			created_at     TIMESTAMPTZ  NOT NULL DEFAULT NOW()
 		)`,
 
-		// ── Docs ───────────────────────────────────────────────────────────
+		// Docs
 		`CREATE TABLE IF NOT EXISTS docs (
 			id             BIGSERIAL PRIMARY KEY,
 			author_user_id BIGINT       REFERENCES users(id) ON DELETE SET NULL,
@@ -511,7 +511,7 @@ func (m *Manager) ensureSchema() error {
 		`CREATE INDEX IF NOT EXISTS idx_docs_status_created ON docs(status, created_at DESC)`,
 		`CREATE INDEX IF NOT EXISTS idx_docs_author_id      ON docs(author_user_id)`,
 
-		// ── Docker Compose Templates ───────────────────────────────────────
+		// Docker Compose Templates
 		`CREATE TABLE IF NOT EXISTS docker_compose_templates (
 			id BIGSERIAL PRIMARY KEY,
 			owner_user_id BIGINT NOT NULL DEFAULT 0,
@@ -533,7 +533,7 @@ func (m *Manager) ensureSchema() error {
 		  AND ranked_templates.duplicate_rank > 1`,
 		`CREATE UNIQUE INDEX IF NOT EXISTS uq_docker_compose_templates_owner_name ON docker_compose_templates (owner_user_id, LOWER(name))`,
 
-		// ── API Tokens ─────────────────────────────────────────────────────
+		// API Tokens
 		`CREATE TABLE IF NOT EXISTS api_tokens (
 			id           BIGSERIAL    PRIMARY KEY,
 			user_id      BIGINT       NOT NULL REFERENCES users(id) ON DELETE CASCADE,
@@ -547,7 +547,7 @@ func (m *Manager) ensureSchema() error {
 		`CREATE INDEX IF NOT EXISTS idx_api_tokens_user_id    ON api_tokens(user_id)`,
 		`CREATE INDEX IF NOT EXISTS idx_api_tokens_token_hash ON api_tokens(token_hash)`,
 
-		// ── Hosting State & Email Accounts ─────────────────────────────────
+		// Hosting State & Email Accounts
 		`CREATE TABLE IF NOT EXISTS hosting_state (
 			key        VARCHAR(80) PRIMARY KEY,
 			value      TEXT        NOT NULL DEFAULT '',
@@ -928,7 +928,7 @@ func min(a, b int) int {
 	return b
 }
 
-// ─── Users ────────────────────────────────────────────────────────────────────
+// Users
 
 type User struct {
 	ID          int64      `json:"id"`
@@ -1188,7 +1188,7 @@ func (m *Manager) HasUsers() bool {
 	return m.CountUsers() > 0
 }
 
-// ─── Sessions ─────────────────────────────────────────────────────────────────
+// Sessions
 
 type Session struct {
 	ID        int64     `json:"id"`
@@ -1267,7 +1267,7 @@ func (m *Manager) CleanExpiredSessions() {
 	go m.db.Exec("DELETE FROM user_sessions WHERE expires_at <= NOW()")
 }
 
-// ─── API Tokens ───────────────────────────────────────────────────────────────
+// API Tokens
 
 // APIToken is the stored representation of an MCP/API access token.
 // The raw token value is only returned once at creation time.
@@ -1383,7 +1383,7 @@ func (m *Manager) DeleteAPIToken(id, userID int64) error {
 	return nil
 }
 
-// ─── Quotas ───────────────────────────────────────────────────────────────────
+// Quotas
 
 
 type UserQuota struct {
@@ -1455,7 +1455,7 @@ func (m *Manager) UpdateUserQuota(q UserQuota) error {
 	return err
 }
 
-// ─── Cloudflare Configs ──────────────────────────────────────────────────────
+// Cloudflare Configs
 
 type CloudflareConfig struct {
 	ID                int64      `json:"id"`
@@ -1521,7 +1521,7 @@ func (m *Manager) DeleteCFConfig(userID int64) error {
 	return err
 }
 
-// ─── Projects ────────────────────────────────────────────────────────────────
+// Projects
 
 type Project struct {
 	ID           int64     `json:"id"`
@@ -1722,7 +1722,7 @@ func (m *Manager) DeleteProject(id, userID int64) error {
 	return err
 }
 
-// ─── Tunnels ─────────────────────────────────────────────────────────────────
+// Tunnels
 
 type Tunnel struct {
 	ID           int64     `json:"id"`
@@ -1869,7 +1869,7 @@ func (m *Manager) DeleteTunnel(id, userID int64) error {
 	return err
 }
 
-// ─── Notifications ────────────────────────────────────────────────────────────
+// Notifications
 
 type Notification struct {
 	ID        int64     `json:"id"`
@@ -1963,7 +1963,7 @@ func (m *Manager) GetLatestNotification(userID int64) (*Notification, error) {
 	return &n, nil
 }
 
-// ─── Runtime Logs ─────────────────────────────────────────────────────────────
+// Runtime Logs
 
 type RuntimeLog struct {
 	ID        int64     `json:"id"`
@@ -2033,7 +2033,7 @@ func (m *Manager) ListRuntimeLogs(limit int) ([]RuntimeLog, error) {
 	return entries, rows.Err()
 }
 
-// ─── Changelog ────────────────────────────────────────────────────────────────
+// Changelog
 
 type ChangelogEntry struct {
 	ID         int64     `json:"id"`
@@ -2100,7 +2100,7 @@ func defaultChangelogEntries() []ChangelogEntry {
 	}
 }
 
-// ─── Settings Audit ──────────────────────────────────────────────────────────
+// Settings Audit
 
 type SettingsAuditEntry struct {
 	ID          int64     `json:"id"`
@@ -2151,7 +2151,7 @@ func (m *Manager) ListSettingsAudit(limit int) ([]SettingsAuditEntry, error) {
 	return entries, rows.Err()
 }
 
-// ─── Terminal Presets ────────────────────────────────────────────────────────
+// Terminal Presets
 
 type TerminalPreset struct {
 	ID        int64     `json:"id"`
@@ -2308,13 +2308,13 @@ func (m *Manager) ResetTerminalPresets(userID *int64) error {
 	return tx.Commit()
 }
 
-// ─── Wallpaper (User Preferences) ────────────────────────────────────────────
+// Wallpaper (User Preferences)
 
 func (m *Manager) SetWallpaper(userID int64, wallpaperData string) error {
 	if !m.IsConnected() || m.db == nil {
 		return fmt.Errorf("database tidak tersambung")
 	}
-	// wallpaper_data column is JSONB — wrap the raw string as a JSON string value
+	// wallpaper_data column is JSONB: wrap the raw string as a JSON string value
 	jsonEncoded, err := json.Marshal(wallpaperData)
 	if err != nil {
 		return fmt.Errorf("failed to encode wallpaper data: %w", err)
@@ -2348,7 +2348,7 @@ func (m *Manager) GetWallpaper(userID int64) (string, error) {
 	return data.String, nil
 }
 
-// ─── Desktop widgets (per user) ──────────────────────────────────────────────
+// Desktop widgets (per user)
 
 // GetWidgets returns the user's stored widget layout JSON ("" when none) and its update time.
 func (m *Manager) GetWidgets(userID int64) (string, time.Time, error) {
@@ -2384,7 +2384,7 @@ func (m *Manager) SetWidgets(userID int64, raw string) error {
 	return err
 }
 
-// ─── TruncateData ─────────────────────────────────────────────────────────────
+// TruncateData
 
 func (m *Manager) TruncateData(target string, days int) (int64, error) {
 	if !m.IsConnected() || m.db == nil {
@@ -2421,7 +2421,7 @@ func (m *Manager) TruncateData(target string, days int) (int64, error) {
 	return res.RowsAffected()
 }
 
-// ─── Docs ────────────────────────────────────────────────────────────────────
+// Docs
 
 type Doc struct {
 	ID           int64     `json:"id"`
@@ -2605,7 +2605,7 @@ func (m *Manager) GetPublicDocBySlug(slug string) (*Doc, error) {
 	return scanDoc(row)
 }
 
-// ─── Helpers ──────────────────────────────────────────────────────────────────
+// Helpers
 
 func (m *Manager) setConnected(value bool) {
 	m.mu.Lock()
@@ -2640,7 +2640,7 @@ func marshalJSON(value any) string {
 	return string(payload)
 }
 
-// ─── Scan Helpers ─────────────────────────────────────────────────────────────
+// Scan Helpers
 
 type rowScanner interface {
 	Scan(dest ...any) error

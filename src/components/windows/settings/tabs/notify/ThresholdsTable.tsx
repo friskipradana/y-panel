@@ -179,7 +179,7 @@ function ThresholdsForm({ detectors }: { detectors: Detector[] }) {
                         ariaLabel={`${eventTitle} ${levelLabels[0]}`}
                       />
                     ) : (
-                      <span className="text-[var(--text-secondary)] select-none">—</span>
+                      <span className="text-[var(--text-secondary)] select-none">-</span>
                     )}
                   </td>
                   <td className="py-2.5 px-2 text-center align-middle">
@@ -193,7 +193,7 @@ function ThresholdsForm({ detectors }: { detectors: Detector[] }) {
                         ariaLabel={`${eventTitle} ${levelLabels[1]}`}
                       />
                     ) : (
-                      <span className="text-[var(--text-secondary)] select-none">—</span>
+                      <span className="text-[var(--text-secondary)] select-none">-</span>
                     )}
                   </td>
                   <td className="py-2.5 px-2 text-center align-middle">
@@ -207,7 +207,7 @@ function ThresholdsForm({ detectors }: { detectors: Detector[] }) {
                         ariaLabel={`${eventTitle} ${levelLabels[2]}`}
                       />
                     ) : (
-                      <span className="text-[var(--text-secondary)] select-none">—</span>
+                      <span className="text-[var(--text-secondary)] select-none">-</span>
                     )}
                   </td>
                   <td className="py-2.5 px-2 text-center align-middle">

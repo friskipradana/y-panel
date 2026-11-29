@@ -83,7 +83,7 @@ export function AuditTab({ host }: { host: HostSettings }) {
                       {t("settings.dnsColon")}
                     </span>
                     <span className="panel-mono font-medium text-[var(--win-text)] max-w-[140px] truncate" title={entry.nameservers.join(", ")}>
-                      {entry.nameservers.length ? entry.nameservers.join(", ") : "—"}
+                      {entry.nameservers.length ? entry.nameservers.join(", ") : "-"}
                     </span>
                   </div>
                 </div>

@@ -523,7 +523,7 @@ func DeleteContainer(id string, removeVolumes bool, removeImage bool) error {
 	if removeImage && imageRef != "" {
 		if inUse, _ := IsImageInUse(imageRef, ""); !inUse {
 			rmiCmd := exec.CommandContext(ctx, "docker", "rmi", imageRef)
-			// best-effort — ignore error if image is still used by another container
+			// best-effort: ignore error if image is still used by another container
 			_ = rmiCmd.Run()
 		}
 	}

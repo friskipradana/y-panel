@@ -17,7 +17,7 @@ import (
 	"github.com/friskipradana/panel-desktop-ui/internal/users"
 )
 
-// ─── System / Settings Handlers ─────────────────────────────────────────────
+// System / Settings Handlers
 
 type updateSettingsRequest struct {
 	Hostname    string   `json:"hostname"`
@@ -429,7 +429,7 @@ func (s *Server) handleUpdatePanelOrigins(w http.ResponseWriter, r *http.Request
 	s.writeJSON(w, http.StatusOK, snapshot)
 }
 
-// ─── Wallpaper Handlers ────────────────────────────────────────────────────
+// Wallpaper Handlers
 
 type storedWallpaperPrefs struct {
 	Wallpaper   string `json:"wallpaper,omitempty"`
@@ -529,7 +529,7 @@ func (s *Server) handleUpdateWallpaper(w http.ResponseWriter, r *http.Request) {
 	s.writeJSON(w, http.StatusOK, jsonResponse{"ok": true})
 }
 
-// ─── Database Password Reset ────────────────────────────────────────────────
+// Database Password Reset
 
 func (s *Server) handleResetDatabasePassword(w http.ResponseWriter, r *http.Request) {
 	if !s.cfg.DatabaseEnable {
@@ -573,7 +573,7 @@ func (s *Server) handleResetDatabasePassword(w http.ResponseWriter, r *http.Requ
 	s.writeJSON(w, http.StatusOK, resetDatabasePasswordResponse{OK: true, Password: password, Message: message})
 }
 
-// ─── Primary Panel Password Reset ───────────────────────────────────────────
+// Primary Panel Password Reset
 
 func (s *Server) handleResetPrimaryPanelPassword(w http.ResponseWriter, r *http.Request) {
 	defer r.Body.Close()

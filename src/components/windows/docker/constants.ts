@@ -2,7 +2,7 @@ import { Play, Square } from 'lucide-react'
 import type { UiTone } from '@/components/ui/IconBadge'
 import type { Container, DockerEnvMode, EnvVarInput } from '@/types'
 
-// ── State Styles ──────────────────────────────────────────────
+// State Styles
 export const STATE_STYLES: Record<Container['State'], { badge: UiTone; btn: string; btnText: string; actionIcon: typeof Play }> = {
   running: { badge: 'success', btn: 'panel-btn--ghost', btnText: 'Stop', actionIcon: Square },
   exited: { badge: 'danger', btn: 'panel-btn--primary-soft', btnText: 'Start', actionIcon: Play },

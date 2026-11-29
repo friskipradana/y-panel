@@ -12,7 +12,7 @@ import (
 	"github.com/lib/pq"
 )
 
-// ─── Hosting orders ───────────────────────────────────────────────────────────
+// Hosting orders
 
 const (
 	OrderNew   = "new"

@@ -610,7 +610,7 @@ func (s *Server) handleLogout(w http.ResponseWriter, r *http.Request) {
 	s.writeJSON(w, http.StatusOK, jsonResponse{"ok": true})
 }
 
-// ─── Frontend Handler ─────────────────────────────────────────────────────────
+// Frontend Handler
 
 func newFrontendHandler(frontendDir string) http.Handler {
 	indexPath := filepath.Join(frontendDir, "index.html")
@@ -672,7 +672,7 @@ func newFrontendHandler(frontendDir string) http.Handler {
 	})
 }
 
-// ─── Notification WebSocket Helpers ──────────────────────────────────────────
+// Notification WebSocket Helpers
 
 func (s *Server) removeNotificationWSConn(userID int64, conn *websocket.Conn) {
 	s.notificationMu.Lock()
@@ -718,7 +718,7 @@ func (s *Server) pushNotificationSnapshot(userID int64, eventType string, notif 
 	}
 }
 
-// ─── Status Page ─────────────────────────────────────────────────────────────
+// Status Page
 
 func (s *Server) writeStatusPage(w http.ResponseWriter, r *http.Request, status int, title, description, hint string, showActions bool) {
 	writeStatusPage(w, r, status, title, description, hint, showActions)

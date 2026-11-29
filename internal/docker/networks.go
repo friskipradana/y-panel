@@ -172,7 +172,7 @@ func CreateNetworkForOwner(owner OwnerContext, name, subnet, gateway string) err
 	cmd := exec.CommandContext(ctx, "docker", args...)
 	out, err := cmd.CombinedOutput()
 	if err != nil {
-		err = fmt.Errorf("create network: %w — %s", err, string(out))
+		err = fmt.Errorf("create network: %w, %s", err, string(out))
 	}
 	performance.DefaultRegistry.RecordDockerOp("create_network", time.Since(started), err)
 	return err
@@ -238,7 +238,7 @@ func EnsureContainerOnNetwork(networkName, containerName string) error {
 		if strings.Contains(msg, "already exists") {
 			return nil
 		}
-		return fmt.Errorf("network connect %s -> %s: %w — %s", containerName, networkName, cErr, strings.TrimSpace(string(out)))
+		return fmt.Errorf("network connect %s -> %s: %w, %s", containerName, networkName, cErr, strings.TrimSpace(string(out)))
 	}
 	return nil
 }

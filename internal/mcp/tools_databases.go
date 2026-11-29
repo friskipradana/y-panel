@@ -11,7 +11,7 @@ func extraSpecs() []apiSpec {
 	}
 
 	return []apiSpec{
-		// ── Databases (user-managed containers) ──────────────────────────
+		// Databases (user-managed containers)
 		{Name: "db_engines", Title: "Database engines", Method: "GET", Path: "/api/v1/databases/engines",
 			Desc: "List the database engines that can be created (PostgreSQL, MySQL, MariaDB, MongoDB, Redis) with their selectable versions and the default version."},
 		{Name: "db_list", Title: "List databases", Method: "GET", Path: "/api/v1/databases",
@@ -68,7 +68,7 @@ func extraSpecs() []apiSpec {
 			Params: []apiParam{dbID,
 				{Name: "new_password", Key: "newPassword", In: inBody, Type: "string", Desc: "New password, 8-64 characters. Omit to generate."}}},
 
-		// ── Terminal presets ─────────────────────────────────────────────
+		// Terminal presets
 		{Name: "terminal_preset_create", Title: "Create terminal preset", Method: "POST", Path: "/api/v1/terminal/presets", Hint: "write",
 			Desc: "Save a command as a terminal preset button for this account.",
 			Params: []apiParam{
@@ -77,11 +77,11 @@ func extraSpecs() []apiSpec {
 		{Name: "terminal_preset_delete", Title: "Delete terminal preset", Method: "DELETE", Path: "/api/v1/terminal/presets/{id}",
 			Desc: "Delete one of the account's terminal presets.", Params: []apiParam{pathParam("id", "Preset ID (from terminal_presets_list).")}},
 
-		// ── Account usage ────────────────────────────────────────────────
+		// Account usage
 		{Name: "usage_get", Title: "My usage", Method: "GET", Path: "/api/v1/me/usage",
 			Desc: "What this account consumes against its quota: projects, tunnels, databases and disk."},
 
-		// ── Panel updates ────────────────────────────────────────────────
+		// Panel updates
 		{Name: "update_status", SuperOnly: true, Title: "Update progress", Method: "GET", Path: "/api/v1/system/update/status", AdminOnly: true,
 			Desc: "State of a running or finished panel update: running, done, failed, with the installer log lines."},
 		{Name: "update_apply", SuperOnly: true, Title: "Apply panel update", Method: "POST", Path: "/api/v1/system/update/apply", AdminOnly: true, Hint: "write",
@@ -90,7 +90,7 @@ func extraSpecs() []apiSpec {
 				boolParam("confirm", "Must be true: the update restarts the panel."),
 				strParam("version", "Target version without the v prefix. Omit for the latest release.", false)}},
 
-		// ── Docs ─────────────────────────────────────────────────────────
+		// Docs
 		{Name: "docs_official_list", Title: "Official articles", Method: "GET", Path: "/api/v1/docs/official",
 			Desc: "List the official articles synced from the Reneo repository (installation, MCP, databases, projects, accounts)."},
 	}

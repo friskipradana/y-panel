@@ -344,7 +344,7 @@ func (c *Client) DeleteZone(zoneID string) error {
 	return nil
 }
 
-// ─── Tunnel Operations ────────────────────────────────────────────────────────
+// Tunnel Operations
 
 // TunnelInfo represents a Cloudflare tunnel.
 type TunnelInfo struct {
@@ -428,7 +428,7 @@ func (c *Client) ListTunnels() ([]TunnelInfo, error) {
 	return tunnels, nil
 }
 
-// ─── DNS Operations ───────────────────────────────────────────────────────────
+// DNS Operations
 
 // DNSRecord represents a Cloudflare DNS record.
 type DNSRecord struct {
@@ -572,7 +572,7 @@ func (c *Client) DeleteDNSRecordByHostname(zoneID, hostname string) error {
 	return nil
 }
 
-// ─── Tunnel Routing ───────────────────────────────────────────────────────────
+// Tunnel Routing
 
 // IngressRule maps a hostname to a service URL within a tunnel config.
 type IngressRule struct {
@@ -611,7 +611,7 @@ func (c *Client) UpdateTunnelConfig(tunnelID string, rules []IngressRule) error 
 	return nil
 }
 
-// ─── HTTP helpers ─────────────────────────────────────────────────────────────
+// HTTP helpers
 
 type apiResponse struct {
 	Success bool            `json:"success"`
@@ -697,7 +697,7 @@ func generateSecret() (string, error) {
 	return base64.StdEncoding.EncodeToString(buf), nil
 }
 
-// ─── Redirect rules (Single Redirects via the Rulesets API) ───────────────────
+// Redirect rules (Single Redirects via the Rulesets API)
 
 const redirectPhase = "http_request_dynamic_redirect"
 

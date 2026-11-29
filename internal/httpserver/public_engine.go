@@ -53,7 +53,7 @@ func validEngine(name string) bool {
 	return name == engineBuiltin || name == engineNginx || name == engineApache
 }
 
-// ─── The proxy of Reneo ──────────────────────────────────────────────────────
+// The proxy of Reneo
 
 type builtinEngine struct{ *publicproxy.Proxy }
 
@@ -67,7 +67,7 @@ func (builtinEngine) Refresh() {}
 
 func (builtinEngine) Status() engineStatus { return engineStatus{Name: engineBuiltin} }
 
-// ─── nginx and Apache ────────────────────────────────────────────────────────
+// nginx and Apache
 
 // execRunner runs the commands of the web server; "which" is looked up here so it works wherever the binaries are
 func execRunner(ctx context.Context, name string, args ...string) (string, error) {
@@ -268,7 +268,7 @@ func (w *webEngine) CertInfo(_ context.Context, host string) (*publicproxy.Certi
 	return &publicproxy.Certificate{NotBefore: info.NotBefore, NotAfter: info.NotAfter, Issuer: info.Issuer}, nil
 }
 
-// ─── Choosing and describing ─────────────────────────────────────────────────
+// Choosing and describing
 
 // newEngine makes the engine the settings ask for
 func (s *Server) newEngine(name, email string) (publicEngine, error) {

@@ -32,7 +32,7 @@ func (s *Service) SendPublicInquiry(ctx context.Context, in PublicInquiryNotice)
 	}
 
 	var b strings.Builder
-	fmt.Fprintf(&b, "*Permintaan Baru — %s*\n", appName)
+	fmt.Fprintf(&b, "*Permintaan Baru, %s*\n", appName)
 	fmt.Fprintf(&b, "Jenis: %s\n", topic)
 	fmt.Fprintf(&b, "Nama: %s\n", strings.TrimSpace(in.Name))
 	if strings.TrimSpace(in.BusinessName) != "" {

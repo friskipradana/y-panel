@@ -506,7 +506,7 @@ func (s *Service) RestartWaha(ctx context.Context) error {
 	return err
 }
 
-// ─── The session of an account ───────────────────────────────────────────────
+// The session of an account
 
 // WhatsAppState is the session of an account as it sees it
 type WhatsAppState struct {
@@ -825,7 +825,7 @@ func (s *Service) sessionExists(name string) bool {
 	return err == nil && ok
 }
 
-// ─── The key of a session ─────────────────────────────────────────────────────
+// The key of a session
 
 // sessionClient is the client that acts on a session with the key of that session, made on first use. fresh makes a
 // new key even when one is saved, for a key WAHA no longer accepts (the container was made again). When no key can be
@@ -894,7 +894,7 @@ func (s *Service) sendFromSession(ctx context.Context, userID int64, phone, text
 	return id, err
 }
 
-// ─── The address of the dashboard ────────────────────────────────────────────
+// The address of the dashboard
 
 const wahaDashboardHostKey = "waha_dashboard_host"
 

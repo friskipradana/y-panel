@@ -171,7 +171,7 @@ export function SecurityTab({ host, setActiveTab }: { host: HostSettings; setAct
               <div className="break-all text-[11px] panel-mono text-[var(--text-secondary)] mt-0.5">
                 {databaseQuery.data?.status.connected
                   ? `${databaseQuery.data.status.user}@${databaseQuery.data.status.host}:${databaseQuery.data.status.port}`
-                  : databaseQuery.data?.status.lastError || "—"}
+                  : databaseQuery.data?.status.lastError || "-"}
               </div>
             </div>
 
@@ -185,7 +185,7 @@ export function SecurityTab({ host, setActiveTab }: { host: HostSettings; setAct
                       logs: databaseQuery.data.status.runtimeLogCount,
                       changelog: databaseQuery.data.status.changelogCount,
                     })
-                  : "—"}
+                  : "-"}
               </div>
               <div className="text-[11px] text-[var(--text-secondary)] mt-0.5">
                 {t("settings.auditRows", {

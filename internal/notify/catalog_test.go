@@ -84,7 +84,7 @@ func TestGroupsAndMuting(t *testing.T) {
 	}
 }
 
-// ─── Telegram ─────────────────────────────────────────────────────────────────
+// Telegram
 
 func fakeTelegramServer(t *testing.T, reply func(method string, body map[string]any) (int, string)) *Telegram {
 	t.Helper()

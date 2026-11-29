@@ -32,7 +32,7 @@ const TERMINAL_FONT_OPTIONS = [
   'JetBrains Mono, monospace',
 ]
 
-// ─── Tab state ────────────────────────────────────────────────────────────────
+// Tab state
 let nextTabId = 1
 interface Tab {
   id: number
@@ -90,7 +90,7 @@ function statusOf(tab: Tab) {
   return { key: 'offline', color: 'var(--status-offline)' }
 }
 
-// ─── Main component ───────────────────────────────────────────────────────────
+// Main component
 // The folder named last in a path, for the label of a terminal opened there
 function folderLabel(path: string) {
   const parts = path.split('/').filter(Boolean)
@@ -125,7 +125,7 @@ export function HostTerminalWindow({ win, authenticated }: { win?: WindowState; 
 
   const { t } = useI18n()
 
-  // ── Tabs ──────────────────────────────────────────────────────────────────
+  // Tabs
   // a window opened from the File Manager starts its first terminal in that folder
   const requestedCwd = typeof win?.params?.cwd === 'string' ? win.params.cwd : ''
   const cwdRequest = win?.params?.cwdRequest
@@ -357,7 +357,7 @@ export function HostTerminalWindow({ win, authenticated }: { win?: WindowState; 
     await act.sendInput(`${command}\r`)
   }
 
-  // ── Presets ───────────────────────────────────────────────────────────────
+  // Presets
   const [presets, setPresets] = useState<TerminalPreset[]>([])
   const [showPresetManager, setShowPresetManager] = useState(false)
   const [newLabel, setNewLabel] = useState('')
@@ -371,7 +371,7 @@ export function HostTerminalWindow({ win, authenticated }: { win?: WindowState; 
       const list = await listTerminalPresets()
       setPresets(list)
     } catch {
-      // silent fail — fallback ke empty
+      // silent fail: fallback ke empty
     }
   }, [])
 
@@ -424,7 +424,7 @@ export function HostTerminalWindow({ win, authenticated }: { win?: WindowState; 
 
   const [showPresets, setShowPresets] = useState(false)
 
-  // ── Drag to scroll for tabs ─────────────────────────────────────────────
+  // Drag to scroll for tabs
   const tabsScrollRef = useRef<HTMLDivElement>(null)
   const isTabDraggingRef = useRef(false)
   const tabStartXRef = useRef(0)
@@ -458,7 +458,7 @@ export function HostTerminalWindow({ win, authenticated }: { win?: WindowState; 
     selectTab(id)
   }
 
-  // ── Auto-focus scroll for active tab ────────────────────────────────────
+  // Auto-focus scroll for active tab
   useEffect(() => {
     if (!tabsScrollRef.current) return
     const container = tabsScrollRef.current

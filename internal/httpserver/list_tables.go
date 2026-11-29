@@ -89,7 +89,7 @@ func containerSpec() listquery.Spec[docker.Container] {
 	}
 }
 
-// ─── images ───────────────────────────────────────────────────────────────────
+// images
 
 type imageRow struct {
 	docker.Image
@@ -204,7 +204,7 @@ func imageSpec() listquery.Spec[imageRow] {
 	}
 }
 
-// ─── networks ─────────────────────────────────────────────────────────────────
+// networks
 
 type networkRow struct {
 	docker.Network
@@ -232,7 +232,7 @@ func networkSpec() listquery.Spec[networkRow] {
 	}
 }
 
-// ─── volumes (mounts of running containers) ───────────────────────────────────
+// volumes (mounts of running containers)
 
 func mountLabel(m docker.ContainerMount) string {
 	switch {
@@ -272,7 +272,7 @@ func mountSpec() listquery.Spec[docker.ContainerMount] {
 	}
 }
 
-// ─── templates ────────────────────────────────────────────────────────────────
+// templates
 
 func templateSpec() listquery.Spec[database.DockerComposeTemplate] {
 	return listquery.Spec[database.DockerComposeTemplate]{

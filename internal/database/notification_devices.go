@@ -9,7 +9,7 @@ import (
 	"time"
 )
 
-// ─── Notification Listener Devices ──────────────────────────────────────────
+// Notification Listener Devices
 
 // NotificationDevice represents a registered Android notification listener device.
 type NotificationDevice struct {
@@ -207,7 +207,7 @@ func (m *Manager) DeleteNotificationDevice(deviceID string) error {
 	return err
 }
 
-// ─── Captured Notifications ─────────────────────────────────────────────────
+// Captured Notifications
 
 // CapturedNotification represents a notification received from an Android device.
 type CapturedNotification struct {

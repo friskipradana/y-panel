@@ -41,7 +41,7 @@ func yesNo(v bool) string {
 	return "no"
 }
 
-// ─── Orders ──────────────────────────────────────────────────────────────────
+// Orders
 
 func orderSpec() listquery.Spec[database.HostingOrder] {
 	return listquery.Spec[database.HostingOrder]{
@@ -75,7 +75,7 @@ func (s *Server) handleOrdersTable(w http.ResponseWriter, r *http.Request) {
 	s.writeJSON(w, http.StatusOK, tableResponse(orders, orderSpec(), r.URL.Query()))
 }
 
-// ─── Subdomains ──────────────────────────────────────────────────────────────
+// Subdomains
 
 func subdomainSpec() listquery.Spec[database.HostingSubdomain] {
 	return listquery.Spec[database.HostingSubdomain]{
@@ -110,7 +110,7 @@ func (s *Server) handleSubdomainsTable(w http.ResponseWriter, r *http.Request) {
 	s.writeJSON(w, http.StatusOK, tableResponse(items, subdomainSpec(), r.URL.Query()))
 }
 
-// ─── Plans ───────────────────────────────────────────────────────────────────
+// Plans
 
 func planSpec() listquery.Spec[database.HostingPlan] {
 	return listquery.Spec[database.HostingPlan]{
@@ -140,7 +140,7 @@ func (s *Server) handlePlansTable(w http.ResponseWriter, r *http.Request) {
 	s.writeJSON(w, http.StatusOK, tableResponse(plans, planSpec(), r.URL.Query()))
 }
 
-// ─── Vouchers ────────────────────────────────────────────────────────────────
+// Vouchers
 
 // voucherState is why a voucher cannot be used now, or "active"
 func voucherState(v database.HostingVoucher, now time.Time) string {
@@ -203,7 +203,7 @@ func (s *Server) handleVouchersTable(w http.ResponseWriter, r *http.Request) {
 	s.writeJSON(w, http.StatusOK, tableResponse(vouchers, voucherSpec(), r.URL.Query()))
 }
 
-// ─── Domains of the buyers' own ──────────────────────────────────────────────
+// Domains of the buyers' own
 
 func customDomainSpec() listquery.Spec[database.HostingCustomDomain] {
 	return listquery.Spec[database.HostingCustomDomain]{
@@ -234,7 +234,7 @@ func (s *Server) handleCustomDomainsTable(w http.ResponseWriter, r *http.Request
 	s.writeJSON(w, http.StatusOK, tableResponse(items, customDomainSpec(), r.URL.Query()))
 }
 
-// ─── Offered domains ─────────────────────────────────────────────────────────
+// Offered domains
 
 func domainSpec() listquery.Spec[hostingDomainView] {
 	return listquery.Spec[hostingDomainView]{

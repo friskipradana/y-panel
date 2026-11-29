@@ -29,7 +29,7 @@ import (
 	"github.com/friskipradana/panel-desktop-ui/internal/users"
 )
 
-// ─── Context key ─────────────────────────────────────────────────────────────
+// Context key
 
 type contextKey string
 
@@ -42,12 +42,12 @@ func userFromCtx(r *http.Request) *database.User {
 
 func (s *Server) writeCloudflareDecryptError(w http.ResponseWriter, userLabel string, err error) {
 	if userLabel != "" {
-		log.Printf("[cloudflare] decrypt failed user=%q — key may have changed since token was saved: %v", userLabel, err)
+		log.Printf("[cloudflare] decrypt failed user=%q, key may have changed since token was saved: %v", userLabel, err)
 	} else {
-		log.Printf("[cloudflare] decrypt failed — key may have changed since token was saved: %v", err)
+		log.Printf("[cloudflare] decrypt failed, key may have changed since token was saved: %v", err)
 	}
 	s.writeJSON(w, http.StatusInternalServerError, jsonResponse{
-		"error":  "failed to decrypt stored Cloudflare token — encryption key may have changed; re-save your CF config",
+		"error":  "failed to decrypt stored Cloudflare token, encryption key may have changed; re-save your CF config",
 		"action": "re-save-cloudflare-config",
 	})
 }
@@ -106,7 +106,7 @@ func (s *Server) notifyCurrentUserAction(r *http.Request, title, body, notifType
 	}
 }
 
-// ─── MIDDLEWARE ───────────────────────────────────────────────────────────────
+// MIDDLEWARE
 
 // requireAuthV2 validates the session cookie OR a Bearer API token and injects the User into context.
 // sessionProbe answers the page that only wants to know whether somebody is signed in (?probe=1) with a plain
@@ -218,7 +218,7 @@ func (s *Server) requireCapability(capability string, next http.Handler) http.Ha
 	}))
 }
 
-// ─── Auth V2 Handlers ─────────────────────────────────────────────────────────
+// Auth V2 Handlers
 
 type loginRequest struct {
 	Username string `json:"username"`
@@ -425,7 +425,7 @@ func (s *Server) handleMeV2(w http.ResponseWriter, r *http.Request) {
 	})
 }
 
-// ─── User Management Handlers ─────────────────────────────────────────────────
+// User Management Handlers
 
 type createUserRequest struct {
 	Username    string `json:"username"`
@@ -811,7 +811,7 @@ func (s *Server) handleUpdateUserQuota(w http.ResponseWriter, r *http.Request) {
 	s.writeJSON(w, http.StatusOK, jsonResponse{"ok": true})
 }
 
-// ─── Cloudflare Config Handlers ───────────────────────────────────────────────
+// Cloudflare Config Handlers
 
 type cfConfigRequest struct {
 	APIToken   string `json:"apiToken"`
@@ -986,7 +986,7 @@ func (s *Server) activeCloudflareClientOnly(r *http.Request) (*cloudflareapi.Cli
 	}
 	apiToken, err := crypto.Decrypt(s.cfg.EncryptionKey, cfg.APITokenEncrypted)
 	if err != nil {
-		return nil, 0, fmt.Errorf("failed to decrypt stored Cloudflare token — encryption key may have changed; re-save your CF config: %w", err)
+		return nil, 0, fmt.Errorf("failed to decrypt stored Cloudflare token, encryption key may have changed; re-save your CF config: %w", err)
 	}
 	return cloudflareapi.NewClient(apiToken, cfg.AccountID, ""), u.ID, nil
 }
@@ -1365,7 +1365,7 @@ func (s *Server) handleCloudflareTunnelProfileRoutes(w http.ResponseWriter, r *h
 	s.writeJSON(w, http.StatusOK, tableResponse(result, routeSpec(), r.URL.Query()))
 }
 
-// ─── Projects Handlers ────────────────────────────────────────────────────────
+// Projects Handlers
 
 type createProjectRequest struct {
 	Name        string `json:"name"`
@@ -2145,7 +2145,7 @@ func (s *Server) handleStopProject(w http.ResponseWriter, r *http.Request) {
 	s.writeJSON(w, http.StatusOK, jsonResponse{"ok": true, "status": "stopped", "project": s.projectWithRuntime(*existing)})
 }
 
-// ─── Tunnels Handlers ─────────────────────────────────────────────────────────
+// Tunnels Handlers
 
 type createTunnelRequest struct {
 	Name      string `json:"name"`
@@ -2503,7 +2503,7 @@ func (s *Server) handleDeleteTunnel(w http.ResponseWriter, r *http.Request) {
 			}
 			apiToken, err := crypto.Decrypt(s.cfg.EncryptionKey, cfCfg.APITokenEncrypted)
 			if err != nil {
-				log.Printf("[cloudflare] background decrypt failed — key may have changed: %v", err)
+				log.Printf("[cloudflare] background decrypt failed, key may have changed: %v", err)
 				return
 			}
 			cfClient := cloudflareapi.NewClient(apiToken, cfCfg.AccountID, "")
@@ -2555,7 +2555,7 @@ func (s *Server) handleDeleteTunnel(w http.ResponseWriter, r *http.Request) {
 	s.writeJSON(w, http.StatusOK, jsonResponse{"ok": true})
 }
 
-// ─── Notifications Handlers ───────────────────────────────────────────────────
+// Notifications Handlers
 
 func (s *Server) handleListNotifications(w http.ResponseWriter, r *http.Request) {
 	u := userFromCtx(r)
@@ -2762,7 +2762,7 @@ func (s *Server) handleDeleteDoc(w http.ResponseWriter, r *http.Request) {
 	s.writeJSON(w, http.StatusOK, jsonResponse{"ok": true})
 }
 
-// ─── Helpers ──────────────────────────────────────────────────────────────────
+// Helpers
 
 func parsePathID(r *http.Request, key string) int64 {
 	n, _ := strconv.ParseInt(r.PathValue(key), 10, 64)

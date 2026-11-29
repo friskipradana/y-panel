@@ -54,8 +54,8 @@ export const useAuthStore = create<AuthState>((set) => ({
           useThemeStore.getState().switchUserScope(me)
           return true
         }
-      } catch (err: any) {
-        if (err?.response?.status !== 401) {
+      } catch (err: unknown) {
+        if ((err as { response?: { status?: number } })?.response?.status !== 401) {
           runtimeLogger.warn('auth', 'session check failed', { error: err })
         }
       }
@@ -85,7 +85,7 @@ export const useAuthStore = create<AuthState>((set) => ({
         id: 0,
         username: userFallback?.username || 'admin',
         email: '',
-        role: (userFallback?.role as any) || 'admin',
+        role: (userFallback?.role as AuthMeV2['role'] | undefined) || 'admin',
         status: 'active',
         displayName: userFallback?.username || 'admin',
         avatarUrl: '',

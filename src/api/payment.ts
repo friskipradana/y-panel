@@ -12,7 +12,7 @@ import type {
   NotificationDeviceMutationResponse,
 } from '@/types'
 
-// ── Payment Gateway Settings ─────────────────────────────────────────────
+// Payment Gateway Settings
 
 export async function getPaymentSettings(): Promise<PaymentSettingsResponse> {
   const { data } = await agentApi.get('/api/v1/settings/payment')
@@ -29,7 +29,7 @@ export async function testPaymentGateway(): Promise<PaymentGatewayTestResponse> 
   return data
 }
 
-// ── Notification Devices ─────────────────────────────────────────────────
+// Notification Devices
 
 export async function getNotificationDevices(): Promise<NotificationDeviceListResponse> {
   const { data } = await agentApi.get('/api/v1/notification-devices')
@@ -56,14 +56,14 @@ export async function deleteNotificationDevice(deviceId: string): Promise<{ ok: 
   return data
 }
 
-// ── Captured Notifications ───────────────────────────────────────────────
+// Captured Notifications
 
 export async function getCapturedNotifications(): Promise<CapturedNotificationsResponse> {
   const { data } = await agentApi.get('/api/v1/captured-notifications')
   return data
 }
 
-// ── WebSocket types for real-time captured notifications ─────────────────
+// WebSocket types for real-time captured notifications
 
 export interface CapturedNotificationSocketPayload {
   type: 'captured' | 'snapshot'
@@ -72,7 +72,7 @@ export interface CapturedNotificationSocketPayload {
   ts?: string
 }
 
-// ── WebSocket URL for captured notifications (real-time) ─────────────────
+// WebSocket URL for captured notifications (real-time)
 
 export function resolveCapturedNotificationsSocketUrl(): string {
   const protocol = window.location.protocol === 'https:' ? 'wss:' : 'ws:'

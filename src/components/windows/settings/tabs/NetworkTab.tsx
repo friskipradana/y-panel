@@ -26,7 +26,7 @@ function ChipList({ label, items }: { label: string; items: string[] }) {
           ))}
         </ul>
       ) : (
-        <span className="text-[11.5px] text-[var(--text-secondary)]">—</span>
+        <span className="text-[11.5px] text-[var(--text-secondary)]">-</span>
       )}
     </div>
   );

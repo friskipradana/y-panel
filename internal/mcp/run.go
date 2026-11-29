@@ -58,7 +58,7 @@ func Run(ctx context.Context, cfg Config) error {
 			}
 		}
 	} else {
-		log.Println("[mcp] PANEL_MCP_TOKEN not set — running in unauthenticated mode with restricted tools")
+		log.Println("[mcp] PANEL_MCP_TOKEN not set, running in unauthenticated mode with restricted tools")
 	}
 
 	srv := BuildServer(cfg, userRole, cfg.SessionToken)
@@ -66,9 +66,9 @@ func Run(ctx context.Context, cfg Config) error {
 	totalTools := len(srv.tools)
 	log.Printf("[mcp] Reneo MCP server started (stdio transport, %d tools registered, role: %s)", totalTools, userRole)
 	if username != "" {
-		fmt.Fprintf(os.Stderr, "Reneo MCP server ready — %d tools available (user: %s, role: %s)\n", totalTools, username, userRole)
+		fmt.Fprintf(os.Stderr, "Reneo MCP server ready, %d tools available (user: %s, role: %s)\n", totalTools, username, userRole)
 	} else {
-		fmt.Fprintf(os.Stderr, "Reneo MCP server ready — %d tools available (role: %s)\n", totalTools, userRole)
+		fmt.Fprintf(os.Stderr, "Reneo MCP server ready, %d tools available (role: %s)\n", totalTools, userRole)
 	}
 
 	return srv.Serve(ctx, os.Stdin)

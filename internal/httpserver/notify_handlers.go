@@ -335,7 +335,7 @@ func cloudWebhookInfo(s *Server) any {
 	return info
 }
 
-// ─── Telegram for every account ───────────────────────────────────────────────
+// Telegram for every account
 
 // handleMyTelegram is what an account needs to link its own Telegram: whether the owner set the bot up, and where it
 // stands. Only what is not secret leaves; the shape is the one the settings tab uses, so one component serves both.

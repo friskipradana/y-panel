@@ -118,7 +118,7 @@ func firstAnyField(m map[string]any, keys ...string) any {
 }
 
 func stripEmDash(s string) string {
-	return strings.TrimSpace(strings.ReplaceAll(s, "—", ","))
+	return strings.TrimSpace(strings.ReplaceAll(s, "-", ","))
 }
 
 // parseGeneratedDevDoc tolerantly decodes LLM output into a clean Dev Desk draft, handling

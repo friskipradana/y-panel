@@ -360,7 +360,7 @@ export function ReneoDatabaseTab({ authenticated, active = true }: { authenticat
                 <div className="mt-1.5 grid gap-2 text-[11.5px] text-[var(--win-text)] sm:grid-cols-3 font-mono">
                   <div><strong className="text-[var(--text-secondary)]">{t('database.hostnameLabel')}:</strong> {entry.hostname || '-'}</div>
                   <div><strong className="text-[var(--text-secondary)]">{t('database.timezoneLabel')}:</strong> {entry.timezone || '-'}</div>
-                  <div className="truncate"><strong className="text-[var(--text-secondary)]">{t('database.nameserverLabel')}:</strong> {entry.nameservers.length > 0 ? entry.nameservers.join(', ') : '—'}</div>
+                  <div className="truncate"><strong className="text-[var(--text-secondary)]">{t('database.nameserverLabel')}:</strong> {entry.nameservers.length > 0 ? entry.nameservers.join(', ') : '-'}</div>
                 </div>
               </div>
             ))

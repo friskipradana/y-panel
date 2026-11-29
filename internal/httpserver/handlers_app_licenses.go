@@ -474,7 +474,7 @@ func (s *Server) handleAppCatalogInquiry(w http.ResponseWriter, r *http.Request)
 	}
 	s.notifyAllAdmins(
 		fmt.Sprintf("Permintaan %s: %s", appName, topic),
-		fmt.Sprintf("%s (%s) — %s", name, phone, msg),
+		fmt.Sprintf("%s (%s), %s", name, phone, msg),
 		"info",
 	)
 

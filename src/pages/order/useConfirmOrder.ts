@@ -21,7 +21,7 @@ export function useConfirmOrder(order: OrderFormState) {
       `${t('order.plan')}: <b>${plan.name}</b>`,
       `${t('order.review.period')}: <b>${isTrial ? t('order.trialNote', { days: plan.trialDays }) : durationLabel(count)}</b>`,
       ...(addonSelected && selectedAddonApp && selectedAddonLicense
-        ? [`${t('order.addon.reviewLabel')}: <b>${selectedAddonApp.name} — ${selectedAddonLicense.name} (${monthsLabel(t, addonMonths)})</b>`]
+        ? [`${t('order.addon.reviewLabel')}: <b>${selectedAddonApp.name}, ${selectedAddonLicense.name} (${monthsLabel(t, addonMonths)})</b>`]
         : []),
       `${t('order.review.until')}: ${until ? `<b>${formatDate(until, language)}</b> (${t('order.review.estimate')})` : `<b>${t('order.review.noExpiry')}</b>`}`,
       ...(needsAddress ? [`${t('order.review.address')}: <b>https://${address.label}.${domain}</b>`] : []),

@@ -1,4 +1,4 @@
-// Package cloudflare — daemon.go manages cloudflared process lifecycle.
+// Package cloudflare: daemon.go manages cloudflared process lifecycle.
 // Each user tunnel runs a separate cloudflared process using their credentials.
 package cloudflare
 
@@ -148,7 +148,7 @@ func (d *Daemon) StopAll() {
 	}
 }
 
-// ─── Internal ────────────────────────────────────────────────────────────────
+// Internal
 
 func (p *TunnelProcess) start() error {
 	cmd := exec.Command("/usr/local/bin/cloudflared",
@@ -200,7 +200,7 @@ func (d *Daemon) watch(tunnelID string) {
 			continue
 		}
 
-		// Process died unexpectedly — restart
+		// Process died unexpectedly: restart
 		restarts++
 		if restarts > maxRestarts {
 			log.Printf("[cloudflared] tunnel id=%s exceeded max restarts, giving up", tunnelID)

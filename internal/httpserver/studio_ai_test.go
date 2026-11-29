@@ -8,7 +8,7 @@ import (
 func TestParseGeneratedStudioPageLanding(t *testing.T) {
 	raw := "```json\n" + `{
 		"slug": "Kopi Nusantara!",
-		"title": "Kopi Segar Langsung dari Petani — Tanpa Perantara",
+		"title": "Kopi Segar Langsung dari Petani, Tanpa Perantara",
 		"subtitle": "Pesan biji kopi pilihan untuk kafe Anda.",
 		"brandName": "Kopi Nusantara",
 		"themeTone": "emerald",

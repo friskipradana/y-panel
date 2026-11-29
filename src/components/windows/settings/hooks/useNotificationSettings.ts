@@ -22,7 +22,7 @@ export function useNotificationSettings({ authenticated }: { authenticated?: boo
 
   const canQueryNotifications = canManage && authenticated !== false;
 
-  // ── Notification Devices ─────────────────────────────────────────────
+  // Notification Devices
   const notificationDevicesQuery = useQuery({
     queryKey: ["notification-devices"],
     queryFn: getNotificationDevices,
@@ -129,7 +129,7 @@ export function useNotificationSettings({ authenticated }: { authenticated?: boo
     if (confirmed) deleteDeviceMutation.mutate(deviceId);
   };
 
-  // ── Real-time captured notification WebSocket ────────────────────────
+  // Real-time captured notification WebSocket
   const capturedWS = useCapturedNotificationsSocket({
     enabled: !!authenticated && canManage,
     onCaptured: (notification: CapturedNotification) => {

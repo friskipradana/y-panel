@@ -118,7 +118,7 @@ export function useAppCatalogActions({ catalog, updatesById }: UseAppCatalogActi
     if (app.kind === 'custom-url') {
       const ok = await alertLib.confirm(
         t('appCatalog.uninstallModalTitle'),
-        `${app.name} — ${t('appCatalog.uninstallConfirmBody')}`,
+        `${app.name}, ${t('appCatalog.uninstallConfirmBody')}`,
         t('appCatalog.uninstallAction'),
         t('common.cancel'),
         'warning',

@@ -2,7 +2,7 @@ package database
 
 import "database/sql"
 
-// ─── Payment Settings ───────────────────────────────────────────────────────
+// Payment Settings
 
 // PaymentSetting represents a single payment configuration key-value pair.
 type PaymentSetting struct {

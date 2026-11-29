@@ -230,7 +230,7 @@ func (s *Server) directCustomRoutes(panelPort int) map[string]publicproxy.Route 
 	return routes
 }
 
-// ─── Settings of the seller ──────────────────────────────────────────────────
+// Settings of the seller
 
 // validTarget accepts the address buyers point at: an IP address, or a domain name that leads to one
 func validTarget(target string) error {

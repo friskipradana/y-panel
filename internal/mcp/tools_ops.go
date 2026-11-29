@@ -57,7 +57,7 @@ func firstLines(s string, n int) string {
 	return strings.Join(lines, "\n")
 }
 
-// ── disk usage ───────────────────────────────────────────────────────────────
+// disk usage
 
 type diskEntry struct {
 	Path  string  `json:"path"`
@@ -122,7 +122,7 @@ func cleanAbsPath(raw string) (string, error) {
 	return pathpkg.Clean(p), nil
 }
 
-// ── firewall ─────────────────────────────────────────────────────────────────
+// firewall
 
 type firewallRule struct {
 	Port    int
@@ -168,7 +168,7 @@ func validateFirewallRule(portRaw int, proto, from, comment string, confirmPubli
 	return rule, nil
 }
 
-// ── postgres ─────────────────────────────────────────────────────────────────
+// postgres
 
 func validatePostgresAddresses(raw string, confirmPublic bool) (string, error) {
 	parts := strings.Split(raw, ",")

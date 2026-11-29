@@ -219,7 +219,7 @@ func (m *Manager) ListProjectDeployLogs(projectID int64, limit int) ([]ProjectDe
 	return out, rows.Err()
 }
 
-// --- Uptime Monitors ---
+// Uptime Monitors
 
 func (m *Manager) ListUptimeMonitors(ownerUserID int64, includeAll bool) ([]UptimeMonitor, error) {
 	if !m.IsConnected() {

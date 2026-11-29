@@ -272,7 +272,7 @@ func (m *Manager) PurgeOutbox(before time.Time) (int, error) {
 	return int(n), nil
 }
 
-// ─── Channels ─────────────────────────────────────────────────────────────────
+// Channels
 
 type NotifyChannel struct {
 	Kind            string          `json:"kind"`
@@ -331,7 +331,7 @@ func (m *Manager) SetNotifyChannelStatus(kind, status, lastError string) error {
 	return err
 }
 
-// ─── Recipients ───────────────────────────────────────────────────────────────
+// Recipients
 
 type NotifyRecipient struct {
 	ID            int64      `json:"id"`
@@ -510,7 +510,7 @@ func (m *Manager) ActiveSuperadminIDs() ([]int64, error) {
 	return ids, rows.Err()
 }
 
-// ─── Settings, alert state, known devices ─────────────────────────────────────
+// Settings, alert state, known devices
 
 func (m *Manager) GetNotifySetting(key string) (string, error) {
 	if !m.IsConnected() {
@@ -629,7 +629,7 @@ func (m *Manager) WhatsAppSenderID() (int64, error) {
 	return id, err
 }
 
-// ─── Answers from people ──────────────────────────────────────────────────────
+// Answers from people
 
 func (m *Manager) AddNotifyOptOut(kind, address string) error {
 	if !m.IsConnected() {

@@ -15,7 +15,7 @@ import (
 	"github.com/gorilla/websocket"
 )
 
-// ─── Secret & Token Utilities ────────────────────────────────────────────────
+// Secret & Token Utilities
 
 func generateSecretToken(byteLength int) (string, error) {
 	if byteLength <= 0 {
@@ -28,7 +28,7 @@ func generateSecretToken(byteLength int) (string, error) {
 	return base64.RawURLEncoding.EncodeToString(buffer), nil
 }
 
-// ─── Environment File Utilities ──────────────────────────────────────────────
+// Environment File Utilities
 
 func rewriteEnvValue(path, key, value string) error {
 	contents, err := os.ReadFile(path)
@@ -64,7 +64,7 @@ func firstNonEmpty(values ...string) string {
 	return ""
 }
 
-// ─── Database DSN Utilities ──────────────────────────────────────────────────
+// Database DSN Utilities
 
 func replaceDSNPassword(rawDSN, password string) (string, error) {
 	if strings.TrimSpace(rawDSN) == "" {
@@ -114,7 +114,7 @@ func rotateDatabasePassword(cfg config.Config, password string) error {
 	return nil
 }
 
-// ─── HTTP Request Utilities ──────────────────────────────────────────────────
+// HTTP Request Utilities
 
 func remoteAddr(r *http.Request) string {
 	forwarded := strings.TrimSpace(r.Header.Get("X-Forwarded-For"))
@@ -152,7 +152,7 @@ func closeChannel(ch chan struct{}) {
 	}
 }
 
-// ─── Origin / Host Normalization ─────────────────────────────────────────────
+// Origin / Host Normalization
 
 func normalizeOrigin(origin string) (string, bool) {
 	trimmed := strings.TrimSpace(strings.TrimRight(origin, "/"))

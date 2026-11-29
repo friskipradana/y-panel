@@ -11,7 +11,7 @@ export function usePaymentSettings({ authenticated }: { authenticated?: boolean 
   // the payment gateway belongs to the superadmin; other roles never call it
   const isSuperadmin = useAuthStore((s) => s.user?.role) === "superadmin";
 
-  // ── Payment Gateway Settings ─────────────────────────────────────────
+  // Payment Gateway Settings
   const [paymentSettings, setPaymentSettings] = useState<
     Record<string, string>
   >({});

@@ -200,7 +200,7 @@ func (s *Server) handlePublicHosting(w http.ResponseWriter, _ *http.Request) {
 	s.writeJSON(w, http.StatusOK, jsonResponse{"enabled": true, "currency": "IDR", "selfSignup": settings.SelfSignup && len(offered) > 0, "whatsapp": s.notify.BuyerChannel() != "", "domains": offered, "orderUrl": settings.OrderURL, "orderMessage": settings.OrderMessage, "plans": out, "appAddon": appAddon, "appAddons": appAddons})
 }
 
-// ─── Accounts on a plan ───────────────────────────────────────────────────────
+// Accounts on a plan
 
 type userPlanView struct {
 	Plan        *database.HostingPlan `json:"plan"`

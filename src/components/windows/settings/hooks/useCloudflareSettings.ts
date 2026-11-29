@@ -8,7 +8,7 @@ export function useCloudflareSettings() {
   const queryClient = useQueryClient();
   const { t } = useI18n();
 
-  // ── Cloudflare Settings ──────────────────────────────────────────────
+  // Cloudflare Settings
   const [cfForm, setCfForm] = useState({
     apiToken: "",
     accountId: "",

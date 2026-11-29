@@ -152,7 +152,7 @@ func (s *Server) handleTestCloud(w http.ResponseWriter, r *http.Request) {
 	s.writeJSON(w, http.StatusAccepted, jsonResponse{"id": id})
 }
 
-// ─── Webhooks: what Meta and WAHA send back ───────────────────────────────────
+// Webhooks: what Meta and WAHA send back
 
 // webhookAllowed limits the webhook routes per address: they are open to the internet, and their only protection is
 // the signature, so a flood of unsigned requests is refused before it costs anything

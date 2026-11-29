@@ -13,7 +13,7 @@ import (
 	"github.com/friskipradana/panel-desktop-ui/internal/database"
 )
 
-// ─── Payment Settings Handlers ──────────────────────────────────────────────
+// Payment Settings Handlers
 
 type updatePaymentSettingsRequest struct {
 	Settings map[string]string `json:"settings"`
@@ -131,7 +131,7 @@ func (s *Server) handleTestPaymentGateway(w http.ResponseWriter, r *http.Request
 			"ok":          true,
 			"gateway":     "midtrans",
 			"environment": env,
-			"message":     "Midtrans terkonfigurasi — key tersimpan",
+			"message":     "Midtrans terkonfigurasi, key tersimpan",
 		})
 
 	case "xendit":
@@ -147,7 +147,7 @@ func (s *Server) handleTestPaymentGateway(w http.ResponseWriter, r *http.Request
 		s.writeJSON(w, http.StatusOK, jsonResponse{
 			"ok":      true,
 			"gateway": "xendit",
-			"message": "Xendit terkonfigurasi — key tersimpan",
+			"message": "Xendit terkonfigurasi, key tersimpan",
 		})
 
 	default:
@@ -159,7 +159,7 @@ func (s *Server) handleTestPaymentGateway(w http.ResponseWriter, r *http.Request
 	}
 }
 
-// ─── Notification Listener Handlers ─────────────────────────────────────────
+// Notification Listener Handlers
 
 type registerNotificationDeviceRequest struct {
 	DeviceID      string   `json:"deviceId"`
@@ -464,7 +464,7 @@ func (s *Server) handleNotificationWebhook(w http.ResponseWriter, r *http.Reques
 		} else if matched != nil {
 			log.Printf("[notif-listener] matched amount=%q to transaction_id=%d status=%q",
 				payload.AmountDetected, matched.ID, matched.Status)
-			// Actually commit the match — mark transaction as paid
+			// Actually commit the match: mark transaction as paid
 			if err := s.database.MatchTransactionToNotification(matched.ID, captured.ID); err != nil {
 				log.Printf("[notif-listener] failed to commit match txn_id=%d -> notif_id=%d err=%v",
 					matched.ID, captured.ID, err)

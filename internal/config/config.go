@@ -53,7 +53,7 @@ type Config struct {
 	InstallChannel string
 
 	// Panel identity
-	BaseDomain    string // e.g. "panel.example.com" — used for generated subdomains
+	BaseDomain    string // e.g. "panel.example.com", used for generated subdomains
 	EncryptionKey string // 32-byte hex key for encrypting CF tokens at rest
 
 	// Public read-only demo account (disabled when DemoPassword is empty)
@@ -94,7 +94,7 @@ func Load() (Config, error) {
 	}
 
 	if cfg.SessionSecret == "" {
-		return Config{}, errors.New("PANEL_SESSION_SECRET is required — set it in your environment file or agent.env")
+		return Config{}, errors.New("PANEL_SESSION_SECRET is required, set it in your environment file or agent.env")
 	}
 
 	if len(cfg.SessionSecret) < 32 {
@@ -105,10 +105,10 @@ func Load() (Config, error) {
 		log.Println("[config] CRITICAL: PANEL_ENCRYPTION_KEY is not set!")
 		log.Println("[config] Previously encrypted Cloudflare tokens will be UNRECOVERABLE.")
 		if key, err := crypto.GenerateKey(); err == nil {
-			log.Println("[config] Generated ephemeral encryption key — re-save CF config after startup.")
+			log.Println("[config] Generated ephemeral encryption key, re-save CF config after startup.")
 			cfg.EncryptionKey = key
 		} else {
-			log.Println("[config] Failed to generate key, using zeroed fallback — CF decrypt will fail!")
+			log.Println("[config] Failed to generate key, using zeroed fallback, CF decrypt will fail!")
 			cfg.EncryptionKey = "0000000000000000000000000000000000000000000000000000000000000000"
 		}
 	}

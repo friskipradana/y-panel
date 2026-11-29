@@ -91,11 +91,11 @@ export function OrderStepReview({ order }: { order: OrderFormState }) {
               planIncludesApp
                 ? [{
                     label: t('order.addon.reviewLabel'),
-                    value: `${bundledApp?.name ?? t('order.addon.includedTitle')}${bundledLicense ? ` — ${bundledLicense.name}` : ''} (${t('order.addon.includedBadge')})`,
+                    value: `${bundledApp?.name ?? t('order.addon.includedTitle')}${bundledLicense ? `, ${bundledLicense.name}` : ''} (${t('order.addon.includedBadge')})`,
                   }]
                 : addonSelected && selectedAddonApp && selectedAddonLicense
                   ? [
-                      { label: t('order.addon.reviewLabel'), value: `${selectedAddonApp.name} — ${selectedAddonLicense.name}` },
+                      { label: t('order.addon.reviewLabel'), value: `${selectedAddonApp.name}, ${selectedAddonLicense.name}` },
                       { label: t('order.review.period'), value: monthsLabel(t, addonMonths) },
                     ]
                   : [{ label: t('order.addon.reviewLabel'), value: t('order.addon.noneValue') }]

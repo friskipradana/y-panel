@@ -12,7 +12,7 @@ import (
 	"time"
 )
 
-// ─── API Token Handlers ────────────────────────────────────────────────────────
+// API Token Handlers
 
 type createAPITokenRequest struct {
 	Name      string  `json:"name"`

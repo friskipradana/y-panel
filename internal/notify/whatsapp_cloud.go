@@ -158,7 +158,7 @@ func (c *WhatsAppCloud) Test(ctx context.Context) error {
 	return err
 }
 
-// ─── Templates ────────────────────────────────────────────────────────────────
+// Templates
 
 // CloudTemplate is one template to make in Meta: the body of an event in one language, with its variables
 type CloudTemplate struct {

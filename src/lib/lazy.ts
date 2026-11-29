@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-explicit-any -- React.lazy only accepts ComponentType<any> */
 import { lazy, type ComponentType, type LazyExoticComponent } from 'react'
 
 export type PreloadableComponent<T extends ComponentType<any>> = LazyExoticComponent<T> & {

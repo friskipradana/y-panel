@@ -12,7 +12,7 @@ import (
 	"github.com/lib/pq"
 )
 
-// ─── Hosting plans ────────────────────────────────────────────────────────────
+// Hosting plans
 
 // DurationDiscount is a percent off the whole price when a plan is bought for at least this many of its periods
 type DurationDiscount struct {
@@ -207,7 +207,7 @@ func nonNilStrings(in []string) []string {
 	return in
 }
 
-// ─── Accounts on a plan ───────────────────────────────────────────────────────
+// Accounts on a plan
 
 type UserPlan struct {
 	UserID             int64      `json:"userId"`
@@ -378,7 +378,7 @@ func (m *Manager) MarkPlanReminded(userID int64, expiresAt time.Time) error {
 	return err
 }
 
-// ─── Domains and subdomains ───────────────────────────────────────────────────
+// Domains and subdomains
 
 type HostingDomain struct {
 	ZoneID  string `json:"zoneId"`
@@ -642,7 +642,7 @@ func (m *Manager) GetSuperadminID() (int64, error) {
 	return id, err
 }
 
-// ─── Accounts with their plan: filters, page info, summary ────────────────────
+// Accounts with their plan: filters, page info, summary
 
 // UserListOptions narrows the account list. IDs nil means every account.
 type UserListOptions struct {

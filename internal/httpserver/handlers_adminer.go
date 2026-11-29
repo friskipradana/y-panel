@@ -173,7 +173,7 @@ func (s *Server) handlePanelDatabaseAdminer(w http.ResponseWriter, r *http.Reque
 	w.Header().Set("Content-Type", "text/html; charset=utf-8")
 	w.Header().Set("Cache-Control", "no-store")
 	w.Header().Set("Referrer-Policy", "same-origin")
-	_, _ = fmt.Fprintf(w, `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Adminer — Reneo Panel</title></head>
+	_, _ = fmt.Fprintf(w, `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Adminer, Reneo Panel</title></head>
 <body style="font-family:system-ui,sans-serif;padding:2rem">
 <form id="f" method="post" action="/adminer/panel/">%s%s%s%s%s<noscript><button type="submit">Open Adminer</button></noscript></form>
 <script>document.getElementById('f').submit()</script>

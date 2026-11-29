@@ -9,7 +9,7 @@ import (
 	"github.com/gorilla/websocket"
 )
 
-// ─── Captured Notifications WebSocket ────────────────────────────────────────
+// Captured Notifications WebSocket
 
 // handleCapturedNotificationsWS upgrades the connection to a WebSocket and
 // streams real-time captured notification events to admin clients.

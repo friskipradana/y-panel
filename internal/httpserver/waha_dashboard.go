@@ -101,7 +101,7 @@ func requestIsHTTPS(r *http.Request) bool {
 	return r.TLS != nil || strings.EqualFold(r.Header.Get("X-Forwarded-Proto"), "https")
 }
 
-// ─── What the superadmin does inside the panel ────────────────────────────────
+// What the superadmin does inside the panel
 
 type wahaDashboardView struct {
 	Host string `json:"host"`
@@ -180,7 +180,7 @@ func (s *Server) handleWahaDashboardLink(w http.ResponseWriter, r *http.Request)
 	s.writeJSON(w, http.StatusOK, jsonResponse{"url": scheme + "://" + host + wahaDashEnterPath + "?t=" + url.QueryEscape(token)})
 }
 
-// ─── The address of the dashboard ─────────────────────────────────────────────
+// The address of the dashboard
 
 // wahaDashboardRequest says whether a request is for the dashboard address, which the panel then does not serve itself
 func (s *Server) wahaDashboardRequest(r *http.Request) bool {

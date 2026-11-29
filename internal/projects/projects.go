@@ -1,4 +1,4 @@
-// Package projects manages project lifecycle — port allocation, start/stop, and
+// Package projects manages project lifecycle: port allocation, start/stop, and
 // deploy pipeline for all supported project types.
 package projects
 

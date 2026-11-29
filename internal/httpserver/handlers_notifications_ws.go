@@ -8,7 +8,7 @@ import (
 	"github.com/gorilla/websocket"
 )
 
-// ─── Notification WebSocket Handlers ────────────────────────────────────────
+// Notification WebSocket Handlers
 
 func (s *Server) handleNotificationsWebSocket(w http.ResponseWriter, r *http.Request) {
 	if !s.isWebSocketOriginAllowed(r) {

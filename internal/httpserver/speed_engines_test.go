@@ -15,7 +15,7 @@ import (
 	"github.com/friskipradana/panel-desktop-ui/internal/config"
 )
 
-// ─── Ookla ────────────────────────────────────────────────────────────────────
+// Ookla
 
 func TestParseOoklaID(t *testing.T) {
 	for id, want := range map[string]int{"ookla-auto": 0, "ookla-12807": 12807, "ookla-1": 1} {
@@ -177,7 +177,7 @@ func TestSpeedEngineOf(t *testing.T) {
 	}
 }
 
-// ─── M-Lab NDT7 ───────────────────────────────────────────────────────────────
+// M-Lab NDT7
 
 func TestPickNDT7Server(t *testing.T) {
 	var reply ndt7LocateReply

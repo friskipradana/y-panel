@@ -58,7 +58,7 @@ func catalogSpecs() []apiSpec {
 	profile := apiParam{Name: "profile_id", Key: "profileId", In: inPath, Type: "string", Required: true, Desc: "Tunnel profile ID (from cloudflare_list_tunnel_profiles)."}
 
 	specs := []apiSpec{
-		// ── Account & notifications ───────────────────────────────────────
+		// Account & notifications
 		{Name: "whoami", Title: "Current account", Method: "GET", Path: "/api/v1/me",
 			Desc: "Return the account this MCP token acts as (username, role, status). Call this first to learn which tools are allowed."},
 		{Name: "notification_list", Title: "List notifications", Method: "GET", Path: "/api/v1/notifications",
@@ -74,7 +74,7 @@ func catalogSpecs() []apiSpec {
 			Desc:   "Revoke an API token by ID. Revoking the token this MCP session uses ends the session.",
 			Params: []apiParam{pathParam("id", "API token ID (from api_token_list).")}},
 
-		// ── System ────────────────────────────────────────────────────────
+		// System
 		{Name: "system_history", SuperOnly: true, Title: "Metrics history", Method: "GET", Path: "/api/v1/system/history",
 			Desc:   "Recorded host metric series for the last hour at 5s resolution: cpu, ram, disk (percent), temp (C), net-rx and net-tx (bytes/s). Each point is {t: epoch ms, v: value}. Use `since` for incremental reads.",
 			Params: []apiParam{queryParam("since", "integer", "Only return points newer than this epoch-ms timestamp.")}},
@@ -98,7 +98,7 @@ func catalogSpecs() []apiSpec {
 				arrayParam("nameservers", "DNS nameserver IPs.", stringItems),
 			}},
 
-		// ── Projects ──────────────────────────────────────────────────────
+		// Projects
 		{Name: "project_attention_summary", Title: "Projects needing attention", Method: "GET", Path: "/api/v1/projects/attention-summary",
 			Desc: "Counts of projects that are degraded, drifted or otherwise need attention."},
 		{Name: "project_create", Title: "Create project", Method: "POST", Path: "/api/v1/projects", Hint: "write",
@@ -126,7 +126,7 @@ func catalogSpecs() []apiSpec {
 			Desc:   "Delete a project and its configuration. Ask the user before calling.",
 			Params: []apiParam{pathParam("id", "Project ID.")}},
 
-		// ── Tunnels ───────────────────────────────────────────────────────
+		// Tunnels
 		{Name: "tunnel_list", Title: "List tunnels", Method: "GET", Path: "/api/v1/tunnels",
 			Desc: "List Cloudflare tunnel ingress entries (hostname to local service) of the account."},
 		{Name: "tunnel_get", Title: "Get tunnel", Method: "GET", Path: "/api/v1/tunnels/{id}",
@@ -140,7 +140,7 @@ func catalogSpecs() []apiSpec {
 			Desc:   "Remove a tunnel entry and its public route. Ask the user before calling.",
 			Params: []apiParam{pathParam("id", "Tunnel ID.")}},
 
-		// ── Cloudflare ────────────────────────────────────────────────────
+		// Cloudflare
 		{Name: "cloudflare_get_config", Title: "Cloudflare config", Method: "GET", Path: "/api/v1/me/cloudflare",
 			Desc: "Show whether a Cloudflare API token is configured for the account, its status and base domain (the token itself is never returned)."},
 		{Name: "cloudflare_list_zones", Title: "List Cloudflare zones", Method: "GET", Path: "/api/v1/me/cloudflare/zones",
@@ -184,7 +184,7 @@ func catalogSpecs() []apiSpec {
 		{Name: "cloudflare_delete_tunnel_profile", Title: "Delete tunnel profile", Method: "DELETE", Path: "/api/v1/cloudflare/tunnel-profiles/{profileId}",
 			Desc: "Delete a tunnel profile. Ask the user before calling.", Params: []apiParam{profile}},
 
-		// ── Docker (REST, owner-scoped) ───────────────────────────────────
+		// Docker (REST, owner-scoped)
 		{Name: "docker_inspect_container", Title: "Inspect container", Method: "GET", Path: "/api/v1/containers/{id}/config",
 			Desc:   "Return a container's effective configuration: image, ports, env, volumes, network, restart policy.",
 			Params: []apiParam{pathParam("id", "Container ID or name.")}},
@@ -235,7 +235,7 @@ func catalogSpecs() []apiSpec {
 		{Name: "docker_delete_template", Title: "Delete compose template", Method: "DELETE", Path: "/api/v1/docker/templates/{id}",
 			Desc: "Delete a saved template.", Params: []apiParam{pathParam("id", "Template ID.")}},
 
-		// ── Files (REST, root-access rules apply) ─────────────────────────
+		// Files (REST, root-access rules apply)
 		{Name: "file_rename", Title: "Rename file", Method: "POST", Path: "/api/v1/files/rename", Hint: "write",
 			Desc: "Rename a file or directory.",
 			Params: []apiParam{
@@ -276,7 +276,7 @@ func catalogSpecs() []apiSpec {
 				strParam("dest", "Destination directory.", true),
 			}},
 
-		// ── Documentation (panel docs) ────────────────────────────────────
+		// Documentation (panel docs)
 		{Name: "docs_list", Title: "List docs", Method: "GET", Path: "/api/v1/docs",
 			Desc: "List documentation pages stored in the panel."},
 		{Name: "docs_get", Title: "Read doc", Method: "GET", Path: "/api/v1/docs/{id}",
@@ -288,11 +288,11 @@ func catalogSpecs() []apiSpec {
 		{Name: "docs_delete", Title: "Delete doc", Method: "DELETE", Path: "/api/v1/docs/{id}", AdminOnly: true,
 			Desc: "Delete a documentation page.", Params: []apiParam{pathParam("id", "Doc ID.")}},
 
-		// ── Terminal presets ──────────────────────────────────────────────
+		// Terminal presets
 		{Name: "terminal_presets_list", Title: "List terminal presets", Method: "GET", Path: "/api/v1/terminal/presets",
 			Desc: "List saved terminal command presets of the account."},
 
-		// ── Users (admin) ─────────────────────────────────────────────────
+		// Users (admin)
 		{Name: "user_create", Title: "Create user", Method: "POST", Path: "/api/v1/users", AdminOnly: true, Hint: "write",
 			Desc: "Create a panel user. Role is user, admin or superadmin (only a superadmin may grant superadmin).",
 			Params: []apiParam{

@@ -74,7 +74,7 @@ export function FileEditorWindow({ authenticated }: { authenticated?: boolean })
     }
   }
 
-  // ── Drag to scroll for tabs ─────────────────────────────────────────────
+  // Drag to scroll for tabs
   const tabsScrollRef = useRef<HTMLDivElement>(null)
   const isTabDraggingRef = useRef(false)
   const tabStartXRef = useRef(0)

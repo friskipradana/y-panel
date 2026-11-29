@@ -81,7 +81,7 @@ type systemConfig struct {
 	StateDir string
 }
 
-// --- helpers ---
+// helpers
 
 func formatJSON(v any) (string, error) {
 	b, err := json.MarshalIndent(v, "", "  ")

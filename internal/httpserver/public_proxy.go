@@ -188,7 +188,7 @@ func (s *Server) RestorePublicProxy() {
 	}
 }
 
-// ─── Status ─────────────────────────────────────────────────────────────────
+// Status
 
 type localAddress struct {
 	IP string `json:"ip"`
@@ -420,7 +420,7 @@ func (s *Server) handleDetectPublicIP(w http.ResponseWriter, r *http.Request) {
 	s.writeJSON(w, http.StatusOK, jsonResponse{"ip": ip, "onThisMachine": onHost})
 }
 
-// ─── Routes ─────────────────────────────────────────────────────────────────
+// Routes
 
 // publicRouteView is a route with what the proxy knows about it
 type publicRouteView struct {

@@ -1037,7 +1037,11 @@
   &:hover,
   &:focus-visible {
     background: var(--tb-hover);
-    outline: none;
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--focus-ring);
+    outline-offset: -2px;
   }
 
   &--on {

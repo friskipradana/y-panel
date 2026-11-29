@@ -308,7 +308,7 @@ func (s *Server) handleDeleteMySubdomain(w http.ResponseWriter, r *http.Request)
 	s.writeJSON(w, http.StatusOK, jsonResponse{"ok": true})
 }
 
-// ─── Superadmin: domains and every subdomain ──────────────────────────────────
+// Superadmin: domains and every subdomain
 
 type hostingDomainView struct {
 	ZoneID  string `json:"zoneId"`

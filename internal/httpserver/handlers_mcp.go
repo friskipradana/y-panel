@@ -17,7 +17,7 @@ import (
 // compatible with Hermes Agent, OpenClaw, Claude, Cursor, and any MCP HTTP client.
 // Authentication is accepted via query param (?key=... or ?token=...) or Bearer header.
 func (s *Server) handleMCP(w http.ResponseWriter, r *http.Request) {
-	// ── CORS Headers ───────────────────────────────────────────────────────────
+	// CORS Headers
 	w.Header().Set("Access-Control-Allow-Origin", "*")
 	w.Header().Set("Access-Control-Allow-Methods", "GET, POST, OPTIONS")
 	w.Header().Set("Access-Control-Allow-Headers", "Content-Type, Authorization, X-Requested-With, Accept")
@@ -26,7 +26,7 @@ func (s *Server) handleMCP(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	// ── 1. Token Extraction & Authentication ─────────────────────────────────
+	// 1. Token Extraction & Authentication
 	// Check Authorization header and query params (?key=, ?token=).
 	// If multiple candidates are provided (e.g. stale Bearer in .env but active key in query),
 	// validate candidates and use the first active valid token.
@@ -67,7 +67,7 @@ func (s *Server) handleMCP(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	// ── 3. Build MCP Server Runtime Instance ─────────────────────────────────
+	// 3. Build MCP Server Runtime Instance
 	port := "8787"
 	if s.cfg.BindAddr != "" {
 		if _, p, err := net.SplitHostPort(s.cfg.BindAddr); err == nil && p != "" {
@@ -101,7 +101,7 @@ func (s *Server) handleMCP(w http.ResponseWriter, r *http.Request) {
 		mcpEndpointURL = fmt.Sprintf("%s/mcp?key=%s", baseURL, rawToken)
 	}
 
-	// ── 4. Handle GET Method (SSE Stream or Discovery JSON) ───────────────────
+	// 4. Handle GET Method (SSE Stream or Discovery JSON)
 	if r.Method == http.MethodGet {
 		accept := r.Header.Get("Accept")
 		if strings.Contains(accept, "text/event-stream") {
@@ -168,7 +168,7 @@ func (s *Server) handleMCP(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	// ── 5. Handle POST Method (JSON-RPC 2.0 Dispatcher) ──────────────────────
+	// 5. Handle POST Method (JSON-RPC 2.0 Dispatcher)
 	if r.Method == http.MethodPost {
 		body, err := io.ReadAll(http.MaxBytesReader(w, r.Body, 4*1024*1024))
 		if err != nil {

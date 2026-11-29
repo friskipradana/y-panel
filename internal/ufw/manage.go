@@ -304,7 +304,6 @@ func DefaultCuts(d Detail, protected []Protected) []Protected {
 	return cut
 }
 
-// ---------------------------------------------------------------------------------------------------------------------
 // Changes. Each one is a single ufw command; none of them enables or disables ufw by itself except Enable and Disable.
 
 // Allows says whether a rule lets traffic of this protocol in to the port from anywhere over IPv4, or the policy lets everything in.

@@ -197,7 +197,7 @@ func (f *fixture) outbox(status string) []database.OutboxMessage {
 	return rows
 }
 
-// ─── Realtime ─────────────────────────────────────────────────────────────────
+// Realtime
 
 func TestAMessageLeavesWithinASecond(t *testing.T) {
 	f := newFixture(t)
@@ -217,7 +217,7 @@ func TestAMessageLeavesWithinASecond(t *testing.T) {
 	}
 }
 
-// ─── Exactly once, in order ───────────────────────────────────────────────────
+// Exactly once, in order
 
 func TestEveryMessageIsSentOnceAndInOrderPerRecipient(t *testing.T) {
 	quickly(t)
@@ -361,7 +361,7 @@ func TestAMessageWaitsForTheOlderOneToTheSameRecipient(t *testing.T) {
 	}
 }
 
-// ─── A worker that dies ───────────────────────────────────────────────────────
+// A worker that dies
 
 func TestAMessageOfADeadWorkerComesBackAndIsSentOnce(t *testing.T) {
 	f := newFixture(t)
@@ -415,7 +415,7 @@ func TestAMessageThatKeepsKillingItsWorkerEventuallyFails(t *testing.T) {
 	}
 }
 
-// ─── Failures ─────────────────────────────────────────────────────────────────
+// Failures
 
 func TestATemporaryFailureIsTriedAgainAndThenSent(t *testing.T) {
 	quickly(t)
@@ -528,7 +528,7 @@ func TestSwitchingTheChannelOffCancelsWhatWaits(t *testing.T) {
 	}
 }
 
-// ─── Notices raised by what people do ─────────────────────────────────────────
+// Notices raised by what people do
 
 func TestFailedSignInsTellTheOwnerOnlyAfterThree(t *testing.T) {
 	quickly(t)
@@ -625,7 +625,7 @@ func TestANewDeviceIsToldButTheFirstSignInIsNot(t *testing.T) {
 	}
 }
 
-// ─── Linking ──────────────────────────────────────────────────────────────────
+// Linking
 
 func TestLinkingAnAccountToTelegramByTheCodeItsOwnerSends(t *testing.T) {
 	f := newFixture(t)

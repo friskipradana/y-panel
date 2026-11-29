@@ -1,5 +1,5 @@
 /**
- * Barrel re-export — backward compatibility layer.
+ * Barrel re-export: backward compatibility layer.
  *
  * All domain API functions have been decomposed into dedicated modules:
  *   ./client       – axios instance, interceptors, shared helpers

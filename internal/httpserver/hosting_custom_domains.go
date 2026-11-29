@@ -508,7 +508,7 @@ func (s *Server) customIngress(service string, hostingOn bool) []cloudflareapi.I
 	return rules
 }
 
-// ─── Superadmin: the target ───────────────────────────────────────────────────
+// Superadmin: the target
 
 type customDomainAdminView struct {
 	Ready  bool                           `json:"ready"`

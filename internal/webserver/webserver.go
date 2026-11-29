@@ -220,7 +220,7 @@ func (m *Manager) webroot() string {
 	return "/var/lib/reneo/acme"
 }
 
-// ─── Files ───────────────────────────────────────────────────────────────────
+// Files
 
 func fileName(host string) string { return "reneo-" + host + ".conf" }
 
@@ -329,7 +329,7 @@ func (m *Manager) apacheSite(site Site) string {
 	return b.String()
 }
 
-// ─── Apply ───────────────────────────────────────────────────────────────────
+// Apply
 
 // change is a file that Apply wrote or removed, with what it held before, to put it back when the test fails
 type change struct {
@@ -485,7 +485,7 @@ func (m *Manager) binary(ctx context.Context) string {
 
 func (m *Manager) confDirIsRHEL() bool { return strings.Contains(m.confDir(), "httpd") }
 
-// ─── Certificates ────────────────────────────────────────────────────────────
+// Certificates
 
 // HasCert says whether certbot made a certificate for the domain
 func (m *Manager) HasCert(host string) bool {

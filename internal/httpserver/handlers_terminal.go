@@ -18,7 +18,7 @@ import (
 	"github.com/friskipradana/panel-desktop-ui/internal/terminal"
 )
 
-// ─── Terminal Session Handlers ──────────────────────────────────────────────
+// Terminal Session Handlers
 
 type terminalSocketMessage struct {
 	Type    string `json:"type"`
@@ -304,7 +304,7 @@ func (s *Server) handleListTerminalSessions(w http.ResponseWriter, r *http.Reque
 	s.writeJSON(w, http.StatusOK, jsonResponse{"sessions": sessions})
 }
 
-// ─── System Stats WebSocket ─────────────────────────────────────────────────
+// System Stats WebSocket
 
 func (s *Server) handleSystemStatsWebSocket(w http.ResponseWriter, r *http.Request) {
 	conn, err := s.terminalUpgrader.Upgrade(w, r, nil)
@@ -336,7 +336,7 @@ func (s *Server) handleSystemStatsWebSocket(w http.ResponseWriter, r *http.Reque
 	}
 }
 
-// ─── Terminal Preset Handlers ────────────────────────────────────────────────
+// Terminal Preset Handlers
 
 func (s *Server) handleListTerminalPresets(w http.ResponseWriter, r *http.Request) {
 	currentUser := s.currentUserRecord(r)

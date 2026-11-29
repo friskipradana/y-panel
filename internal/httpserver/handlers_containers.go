@@ -16,7 +16,7 @@ import (
 	panelosuser "github.com/friskipradana/panel-desktop-ui/internal/osuser"
 )
 
-// ─── Docker Container Handlers ──────────────────────────────────────────────
+// Docker Container Handlers
 
 type dockerDeployImageRequest struct {
 	OwnerUserID        int64                  `json:"ownerUserId"`

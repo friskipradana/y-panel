@@ -123,7 +123,7 @@ var builtinCatalogApps = []CatalogApp{
 		OpenPath:        "/",
 		KeepPrefix:      true,
 		NotesID:         "Login awal bawaan FileBrowser: user admin / password admin (segera ganti setelah masuk).",
-		NotesEN:         "Default initial login is admin / admin — change the password immediately after sign-in.",
+		NotesEN:         "Default initial login is admin / admin, change the password immediately after sign-in.",
 		Volumes: []catalogVolumeSpec{
 			{HostSubdir: "srv", ContainerPath: "/srv", Label: "Direktori berkas"},
 			{HostSubdir: "database", ContainerPath: "/database", Label: "Database konfigurasi"},
@@ -1070,7 +1070,7 @@ func matchContainerForApp(app database.InstalledApp, containers []docker.Contain
 
 // ensureOfficialAppPostgres provisions a dedicated logical database for official Reneo apps
 // (reneo-crm, reneo-sidesa, reneo-resto) inside Reneo Panel's own PostgreSQL server whenever
-// containers can reach it — avoiding bloated separate Postgres containers and images per app.
+// containers can reach it: avoiding bloated separate Postgres containers and images per app.
 // Existing legacy dedicated DB containers (e.g. reneo-crm-db) are reused transparently so upgrades
 // never lose data; if Panel PG is strictly loopback-only on the host, all official apps share a
 // single managed Postgres container (reneo-official-db) with separate logical databases.

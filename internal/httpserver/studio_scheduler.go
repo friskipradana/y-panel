@@ -80,6 +80,9 @@ func (s *Server) runStudioSchedulerLoop(interval time.Duration, stop <-chan stru
 				continue
 			}
 			for i := range due {
+				if s.bgCtx.Err() != nil {
+					return
+				}
 				sc := due[i]
 				ctx, cancel := context.WithTimeout(s.bgCtx, 130*time.Second)
 				if _, runErr := s.executeStudioSchedule(ctx, &sc); runErr != nil {

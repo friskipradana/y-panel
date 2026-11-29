@@ -171,7 +171,7 @@ func voucherReasonText(reason string) string {
 	return "this voucher code is not known"
 }
 
-// ─── Plans: discounts of longer subscriptions ───────────────────────────────
+// Plans: discounts of longer subscriptions
 
 // cleanDurationDiscounts keeps one tier per number of periods, in order; a plan that never ends has none
 func cleanDurationDiscounts(p *database.HostingPlan) {
@@ -198,7 +198,7 @@ func validateDurationDiscounts(p database.HostingPlan) error {
 	return nil
 }
 
-// ─── Vouchers ────────────────────────────────────────────────────────────────
+// Vouchers
 
 func cleanVoucher(v *database.HostingVoucher) {
 	v.Code = strings.ToUpper(strings.TrimSpace(v.Code))
@@ -342,7 +342,7 @@ func (s *Server) handleDeleteVoucher(w http.ResponseWriter, r *http.Request) {
 	s.writeJSON(w, http.StatusOK, jsonResponse{"ok": true})
 }
 
-// ─── The price a buyer sees before ordering ─────────────────────────────────
+// The price a buyer sees before ordering
 
 type quoteRequest struct {
 	PlanID         int64  `json:"planId"`

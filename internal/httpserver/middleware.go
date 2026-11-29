@@ -15,7 +15,7 @@ import (
 	"github.com/gorilla/websocket"
 )
 
-// ─── Middleware ──────────────────────────────────────────────────────────────
+// Middleware
 
 // currentUser returns the username from the session cookie, if authenticated.
 func (s *Server) currentUser(r *http.Request) (string, bool) {
@@ -182,7 +182,7 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	s.withAccessLog(s.withHostGuard(s.withCORS(s.withRateLimit(s.mux)))).ServeHTTP(w, r)
 }
 
-// ─── CORS ───────────────────────────────────────────────────────────────────
+// CORS
 
 func (s *Server) withCORS(next http.Handler) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
@@ -228,7 +228,7 @@ func (s *Server) withCORS(next http.Handler) http.Handler {
 	})
 }
 
-// ─── Host Guard ─────────────────────────────────────────────────────────────
+// Host Guard
 
 func (s *Server) withHostGuard(next http.Handler) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
@@ -434,7 +434,7 @@ func (s *Server) isWebSocketOriginAllowed(r *http.Request) bool {
 	return s.isHostAllowed(parsed.Host) && s.isHostAllowed(r.Host)
 }
 
-// ─── Rate Limiting ──────────────────────────────────────────────────────────
+// Rate Limiting
 
 type rateLimitRule struct {
 	Window time.Duration
@@ -543,7 +543,7 @@ func (s *Server) allowRateLimit(key string, rule rateLimitRule) (bool, time.Dura
 	return true, 0
 }
 
-// ─── Access Logging ─────────────────────────────────────────────────────────
+// Access Logging
 
 func (s *Server) withAccessLog(next http.Handler) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
@@ -572,7 +572,7 @@ func (s *Server) withAccessLog(next http.Handler) http.Handler {
 	})
 }
 
-// ─── Runtime Logging & Audit ────────────────────────────────────────────────
+// Runtime Logging & Audit
 
 func (s *Server) recordRuntimeLog(level, message string, metadata map[string]any) {
 	if s.database == nil {

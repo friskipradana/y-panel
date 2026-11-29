@@ -170,7 +170,7 @@ export function DeployModal({ docker }: { docker: DockerWindowState }) {
     )}
 
     <div className="docker-deploy-modal__body">
-      {/* Project / Container Name — combobox */}
+      {/* Project / Container Name: combobox */}
       <div>
         <label className="panel-section-label">{t('docker.projectContainerName')}</label>
         <div className="docker-image-combobox" ref={nameComboRef}>
