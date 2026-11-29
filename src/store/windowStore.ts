@@ -37,6 +37,7 @@ interface WindowStore {
   setGlobalFontIndex: (value: number) => void;
   setGlobalTerminalFontSize: (value: number) => void;
   toggleDockAutoHide: () => void;
+  setAutoHideDock: (value: boolean) => void;
   closeWindowsByKind: (kind: WindowKind) => void;
   clampWindowsToViewport: () => void;
   resetWindows: () => void;
@@ -383,6 +384,11 @@ export const useWindowStore = create<WindowStore>()(
       toggleDockAutoHide: () =>
         set((state) => {
           state.autoHideDock = !state.autoHideDock;
+        }),
+
+      setAutoHideDock: (value) =>
+        set((state) => {
+          state.autoHideDock = value;
         }),
 
       clampWindowsToViewport: () =>

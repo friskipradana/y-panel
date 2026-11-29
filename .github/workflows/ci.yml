@@ -7,10 +7,15 @@ on:
     branches: [main, master, main-runtime, main-runtime-dev]
   workflow_dispatch:
 
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main-runtime' }}
+
 jobs:
   backend:
-    name: Go — lint, test & build
+    name: Go lint, test & build
     runs-on: ubuntu-latest
+    timeout-minutes: 15
 
     steps:
       - name: Checkout
@@ -29,6 +34,9 @@ jobs:
           args: --timeout=5m
         continue-on-error: true
 
+      - name: Vet
+        run: go vet ./...
+
       - name: Test
         run: go test -race -count=1 ./...
 
@@ -36,8 +44,9 @@ jobs:
         run: go build -o /dev/null ./cmd/panel-agent/
 
   frontend:
-    name: Bun — lint, typecheck & build
+    name: Bun lint, typecheck & build
     runs-on: ubuntu-latest
+    timeout-minutes: 15
 
     steps:
       - name: Checkout

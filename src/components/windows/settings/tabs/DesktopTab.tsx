@@ -2,7 +2,7 @@ import { useMemo } from "react";
 import { Check } from "lucide-react";
 import { DesktopIcon } from "@/components/desktop/DesktopIcon";
 import { useI18n } from "@/lib/i18n";
-import { useThemeStore, type DesktopIconStyle, type DockStyle } from "@/store/themeStore";
+import { useThemeStore, type DesktopIconStyle, type DockSize, type DockStyle } from "@/store/themeStore";
 import { useWindowStore } from "@/store/windowStore";
 import type { AppShortcut } from "@/types";
 import { ToggleSwitch } from "@/components/ui/ToggleSwitch";
@@ -23,6 +23,8 @@ export function DesktopTab() {
     setDesktopIconShadow,
     dockStyle,
     setDockStyle,
+    dockSize,
+    setDockSize,
   } = useThemeStore();
   const autoHideDock = useWindowStore((s) => s.autoHideDock);
   const toggleDockAutoHide = useWindowStore((s) => s.toggleDockAutoHide);
@@ -276,6 +278,43 @@ export function DesktopTab() {
             })}
           </div>
         </div>
+
+        <AdwActionRow
+          title={t("settings.appearance.dockSizeLabel")}
+          subtitle={t("settings.appearance.dockSizeDesc")}
+          control={
+            <div
+              role="group"
+              aria-label={t("settings.appearance.dockSizeLabel")}
+              className="inline-flex rounded-lg border border-[var(--win-border)] bg-[var(--panel-surface-strong)] p-0.5"
+            >
+              {(
+                [
+                  { key: "small", label: t("settings.appearance.dockSizeSmall") },
+                  { key: "medium", label: t("settings.appearance.dockSizeMedium") },
+                  { key: "large", label: t("settings.appearance.dockSizeLarge") },
+                ] as ReadonlyArray<{ key: DockSize; label: string }>
+              ).map((opt) => {
+                const selected = dockSize === opt.key;
+                return (
+                  <button
+                    key={opt.key}
+                    type="button"
+                    aria-pressed={selected}
+                    onClick={() => setDockSize(opt.key)}
+                    className={`px-3 py-1 text-[11.5px] font-medium rounded-md transition-all cursor-pointer ${
+                      selected
+                        ? "bg-[var(--panel-primary-bg)] text-[var(--panel-primary-text)] font-semibold shadow-xs"
+                        : "text-[var(--text-secondary)] hover:text-[var(--win-text)]"
+                    }`}
+                  >
+                    {opt.label}
+                  </button>
+                );
+              })}
+            </div>
+          }
+        />
 
         <AdwActionRow
           title={t("settings.appearance.autoHideDock")}

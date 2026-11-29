@@ -14,10 +14,15 @@ on:
 permissions:
   contents: write
 
+concurrency:
+  group: release-installer-${{ inputs.tag || github.ref }}
+  cancel-in-progress: false
+
 jobs:
   publish-installer:
     name: Build and publish public installer
     runs-on: windows-latest
+    timeout-minutes: 25
 
     steps:
       - name: Checkout
@@ -59,15 +64,23 @@ jobs:
         shell: pwsh
         run: bun install --frozen-lockfile
 
-      - name: Go tests
-        shell: pwsh
-        run: go test ./...
-
-      - name: Typecheck and UI rules
+      - name: Go vet and tests
         shell: pwsh
         run: |
+          go vet ./...
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          go test -count=1 ./...
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+      - name: Lint, typecheck and UI rules
+        shell: pwsh
+        run: |
+          bun run lint
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           bun run build:check
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           bun run check:ui
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
       - name: Build installer package
         shell: pwsh

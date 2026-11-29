@@ -107,6 +107,7 @@ export function Desktop({ onLogout, authenticated }: DesktopProps) {
   useEffect(() => {
     if (!authenticated || !user?.username) return
     useThemeStore.getState().switchUserScope(user)
+    void useThemeStore.getState().syncPreferences()
     void syncCustomImage()
   }, [authenticated, user, syncCustomImage])
 

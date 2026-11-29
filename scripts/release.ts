@@ -3,7 +3,7 @@ import { execFileSync, spawnSync } from "child_process";
 import fs from "fs";
 import path from "path";
 
-// ── Colors for CLI Output ──────────────────────────────────────────────────
+// Colors for CLI output
 const c = {
   reset: "\x1b[0m",
   bold: "\x1b[1m",
@@ -31,7 +31,7 @@ interface Commit {
   breakingNote: string;
 }
 
-// ── Process helpers ────────────────────────────────────────────────────────
+// Process helpers
 function git(args: string[], opts: { allowFail?: boolean } = {}): string {
   try {
     return execFileSync("git", args, { encoding: "utf-8", stdio: ["ignore", "pipe", "pipe"] }).trim();
@@ -82,7 +82,17 @@ Catatan rilis dibuat dari Conventional Commits sejak tag terakhir (feat, fix, pe
 refactor, docs, build/ci/chore) dengan penanda breaking change (\`!\` atau BREAKING CHANGE:).\n`);
 }
 
-// ── Version ────────────────────────────────────────────────────────────────
+// Version helpers
+function compareSemver(a: string, b: string): number {
+  const pa = a.replace(/^v/, "").split(".").map((p) => parseInt(p, 10) || 0);
+  const pb = b.replace(/^v/, "").split(".").map((p) => parseInt(p, 10) || 0);
+  for (let i = 0; i < 3; i++) {
+    const diff = (pa[i] ?? 0) - (pb[i] ?? 0);
+    if (diff !== 0) return diff;
+  }
+  return 0;
+}
+
 function incrementVersion(version: string, type: BumpType): string {
   const parts = version.split(".").map((p) => parseInt(p, 10) || 0);
   while (parts.length < 3) parts.push(0);
@@ -99,7 +109,7 @@ function incrementVersion(version: string, type: BumpType): string {
   return parts.slice(0, 3).join(".");
 }
 
-// ── Commit parsing ─────────────────────────────────────────────────────────
+// Commit parsing
 const CONVENTIONAL = /^(\w+)(?:\(([^)]+)\))?(!)?:\s*(.+)$/;
 
 function classify(type: string, subject: string): Kind {
@@ -175,7 +185,7 @@ function readCommits(range: string): Commit[] {
   return commits;
 }
 
-// ── Bump recommendation ────────────────────────────────────────────────────
+// Bump recommendation
 const BUMP_RANK: Record<BumpType, number> = { patch: 0, minor: 1, major: 2 }
 
 // What semver asks for, given what is in the release
@@ -187,7 +197,7 @@ function recommendBump(commits: Commit[]): { bump: BumpType; reason: string } {
   return { bump: "patch", reason: "hanya perbaikan, peningkatan, dokumentasi, atau pemeliharaan" };
 }
 
-// ── Release notes ──────────────────────────────────────────────────────────
+// Release notes
 function repoWebUrl(): string {
   const upstream = git(["rev-parse", "--abbrev-ref", "--symbolic-full-name", "@{u}"], { allowFail: true });
   const remote = upstream.includes("/") ? upstream.split("/")[0] : git(["remote"], { allowFail: true }).split("\n")[0];
@@ -268,7 +278,7 @@ function generateNotes(opts: {
   return out.join("\n");
 }
 
-// ── CHANGELOG.md ───────────────────────────────────────────────────────────
+// CHANGELOG.md
 function updateChangelogFile(version: string, entry: string) {
   const changelogPath = path.resolve(process.cwd(), "CHANGELOG.md");
   const header = `# Changelog\n\nSemua perubahan penting pada Reneo dicatat di berkas ini.\n`;
@@ -290,7 +300,7 @@ function updateChangelogFile(version: string, entry: string) {
   console.log(`${c.green}✓ CHANGELOG.md diperbarui untuk v${version}${c.reset}`);
 }
 
-// ── Main ───────────────────────────────────────────────────────────────────
+// Main
 async function main() {
   const args = process.argv.slice(2);
   if (args.includes("--help") || args.includes("-h")) {
@@ -313,10 +323,22 @@ async function main() {
     process.exit(1);
   }
   const pkg = JSON.parse(fs.readFileSync(pkgPath, "utf-8"));
-  const currentVersion: string = pkg.version || "1.0.0";
+  const pkgVersion: string = pkg.version || "1.0.0";
 
   const branch = git(["branch", "--show-current"], { allowFail: true }) || "(detached)";
+  if (!isDryRun && !isNoPush && branch === "(detached)") {
+    console.error(`${c.red}Tidak bisa merilis dan push dari detached HEAD. Checkout branch dulu atau pakai --no-push.${c.reset}`);
+    process.exit(1);
+  }
   const lastTag = git(["describe", "--tags", "--abbrev=0"], { allowFail: true });
+  const lastTagVersion = lastTag ? lastTag.replace(/^v/, "") : "";
+  const currentVersion =
+    lastTagVersion && /^\d+\.\d+\.\d+$/.test(lastTagVersion) && compareSemver(lastTagVersion, pkgVersion) > 0
+      ? lastTagVersion
+      : pkgVersion;
+  if (currentVersion !== pkgVersion) {
+    console.log(`${c.yellow}Peringatan: package.json (${pkgVersion}) tertinggal dari tag terakhir (${lastTag}); menggunakan ${currentVersion} sebagai dasar.${c.reset}`);
+  }
 
   // The release content comes first: the version follows from it
   const commits = readCommits(lastTag ? `${lastTag}..HEAD` : "HEAD");
@@ -348,8 +370,19 @@ async function main() {
   console.log(`Sejak tag: ${c.bold}${lastTag || "(belum ada tag)"}${c.reset}\n`);
 
   if (git(["tag", "--list", nextTag], { allowFail: true })) {
-    console.error(`${c.red}Tag ${nextTag} sudah ada.${c.reset}`);
+    console.error(`${c.red}Tag ${nextTag} sudah ada di lokal.${c.reset}`);
     process.exit(1);
+  }
+  if (!isDryRun && !isNoPush) {
+    const upstream = git(["rev-parse", "--abbrev-ref", "--symbolic-full-name", "@{u}"], { allowFail: true });
+    const remote = upstream.includes("/") ? upstream.split("/")[0] : git(["remote"], { allowFail: true }).split("\n")[0];
+    if (remote) {
+      const remoteTag = git(["ls-remote", "--tags", remote, `refs/tags/${nextTag}`], { allowFail: true });
+      if (remoteTag) {
+        console.error(`${c.red}Tag ${nextTag} sudah ada di remote ${remote}. Tarik tag terbaru dengan 'git fetch --tags' dulu.${c.reset}`);
+        process.exit(1);
+      }
+    }
   }
 
   // Nothing new since the last tag means nothing to release.
@@ -389,10 +422,13 @@ async function main() {
   if (!skipChecks) {
     console.log(`${c.bold}Validasi sebelum rilis${c.reset}`);
     const ok =
-      runStep("TypeScript (tsc -b)", "bunx", ["tsc", "-b", "--pretty", "false"]) &&
+      runStep("Lint (eslint)", "bun", ["run", "lint"]) &&
+      runStep("TypeScript (build:check)", "bun", ["run", "build:check"]) &&
       runStep("Aturan UI (check:ui)", "bun", ["run", "check:ui"]) &&
+      runStep("Frontend build (vite)", "bun", ["run", "build"]) &&
+      runStep("Go vet", "go", ["vet", "./..."]) &&
       runStep("Go build", "go", ["build", "./..."]) &&
-      runStep("Go test", "go", ["test", "./..."]);
+      runStep("Go test (-count=1)", "go", ["test", "-count=1", "./..."]);
     if (!ok) {
       console.error(`\n${c.red}Validasi gagal. Rilis dibatalkan (pakai --skip-checks bila disengaja).${c.reset}`);
       process.exit(1);
@@ -428,8 +464,9 @@ async function main() {
     git(["push", "--follow-tags"]);
     console.log(`${c.bold}${c.green}Rilis v${nextVersion} berhasil di-push.${c.reset}`);
     console.log(`${c.cyan}GitHub Actions akan membangun installer dari tag ${nextTag}.${c.reset}\n`);
-  } catch (err: any) {
-    console.error(`${c.red}Gagal menjalankan perintah Git:${c.reset}`, err.stderr?.toString() || err.message);
+  } catch (err: unknown) {
+    const gitErr = err as { stderr?: { toString?: () => string }; message?: string };
+    console.error(`${c.red}Gagal menjalankan perintah Git:${c.reset}`, gitErr.stderr?.toString?.() || gitErr.message || String(err));
     process.exit(1);
   }
 }

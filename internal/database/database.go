@@ -1385,7 +1385,6 @@ func (m *Manager) DeleteAPIToken(id, userID int64) error {
 
 // Quotas
 
-
 type UserQuota struct {
 	UserID        int64 `json:"userId"`
 	MaxProjects   int   `json:"maxProjects"`
@@ -2384,6 +2383,40 @@ func (m *Manager) SetWidgets(userID int64, raw string) error {
 	return err
 }
 
+// GetThemeSettings returns the user's stored UI/desktop/dock preferences JSON ("" when none) and update time.
+func (m *Manager) GetThemeSettings(userID int64) (string, time.Time, error) {
+	if !m.IsConnected() || m.db == nil {
+		return "", time.Time{}, fmt.Errorf("database tidak tersambung")
+	}
+	var (
+		data sql.NullString
+		at   time.Time
+	)
+	err := m.db.QueryRow("SELECT theme_settings, updated_at FROM user_preferences WHERE user_id = $1", userID).Scan(&data, &at)
+	if err == sql.ErrNoRows {
+		return "", time.Time{}, nil
+	}
+	if err != nil {
+		return "", time.Time{}, err
+	}
+	if !data.Valid {
+		return "", time.Time{}, nil
+	}
+	return data.String, at, nil
+}
+
+func (m *Manager) SetThemeSettings(userID int64, raw string) error {
+	if !m.IsConnected() || m.db == nil {
+		return fmt.Errorf("database tidak tersambung")
+	}
+	_, err := m.db.Exec(`
+		INSERT INTO user_preferences (user_id, theme_settings)
+		VALUES ($1, $2::jsonb)
+		ON CONFLICT (user_id) DO UPDATE SET theme_settings = EXCLUDED.theme_settings, updated_at = NOW()
+	`, userID, raw)
+	return err
+}
+
 // TruncateData
 
 func (m *Manager) TruncateData(target string, days int) (int64, error) {
@@ -2569,7 +2602,6 @@ func (m *Manager) DeleteDoc(id int64) error {
 	_, err := m.db.Exec(`DELETE FROM docs WHERE id = $1`, id)
 	return err
 }
-
 
 // ListPublicDocs returns articles and docs that are published and marked public, newest first.
 func (m *Manager) ListPublicDocs(limit int) ([]Doc, error) {

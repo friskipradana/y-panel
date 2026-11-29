@@ -1,6 +1,8 @@
 import { create } from 'zustand'
 
 import { getWallpaper, updateWallpaper } from '@/api/agent'
+import { getMyPreferences, putMyPreferences } from '@/api/system'
+import { useWindowStore } from './windowStore'
 import {
   applyCustomColorVars,
   clearCustomColorVars,
@@ -32,6 +34,7 @@ export type WallpaperKey =
 export type WallpaperFit = 'cover' | 'contain' | 'stretch' | 'center' | 'tile'
 export type DesktopIconStyle = 'glass' | 'solid' | 'framed' | 'plain'
 export type DockStyle = 'floating' | 'panel' | 'compact'
+export type DockSize = 'small' | 'medium' | 'large'
 export type DesktopIconSize = 'small' | 'medium' | 'large'
 export type DesktopIconFontSize = 'small' | 'medium' | 'large'
 export type DesktopIconFontWeight = 'normal' | 'medium' | 'bold'
@@ -153,6 +156,8 @@ interface StoredTheme {
   customImageUrl?: string | null
   desktopIconStyle?: DesktopIconStyle
   dockStyle?: DockStyle
+  dockSize?: DockSize
+  autoHideDock?: boolean
   desktopIconSize?: DesktopIconSize
   desktopIconFontSize?: DesktopIconFontSize
   desktopIconFontWeight?: DesktopIconFontWeight
@@ -166,6 +171,7 @@ interface StoredTheme {
   autoLockTimeout?: number
   fontFamily?: FontFamilyKey
   fontSize?: FontSizeKey
+  updatedAt?: number
 }
 
 interface ThemeStore {
@@ -178,6 +184,7 @@ interface ThemeStore {
   customImageUrl: string | null
   desktopIconStyle: DesktopIconStyle
   dockStyle: DockStyle
+  dockSize: DockSize
   desktopIconSize: DesktopIconSize
   desktopIconFontSize: DesktopIconFontSize
   desktopIconFontWeight: DesktopIconFontWeight
@@ -200,6 +207,7 @@ interface ThemeStore {
   setWallpaperFit: (fit: WallpaperFit) => void
   setDesktopIconStyle: (style: DesktopIconStyle) => void
   setDockStyle: (style: DockStyle) => void
+  setDockSize: (size: DockSize) => void
   setDesktopIconSize: (size: DesktopIconSize) => void
   setDesktopIconFontSize: (size: DesktopIconFontSize) => void
   setDesktopIconFontWeight: (weight: DesktopIconFontWeight) => void
@@ -217,6 +225,7 @@ interface ThemeStore {
   setCustomImage: (dataUrl: string) => Promise<void>
   clearCustomImage: () => Promise<void>
   syncCustomImage: () => Promise<void>
+  syncPreferences: () => Promise<void>
   switchUserScope: (user: { id?: number; username?: string } | null) => void
   toggleMode: () => void
   resetToDefaults: () => void
@@ -226,7 +235,7 @@ interface ThemeStore {
   getBackgroundStyle: () => React.CSSProperties
 }
 
-const THEME_DEFAULTS: Required<StoredTheme> = {
+const THEME_DEFAULTS: Required<Omit<StoredTheme, 'updatedAt' | 'autoHideDock'>> = {
   mode: 'light',
   colorTheme: 'blue',
   customThemeColor: DEFAULT_CUSTOM_THEME_COLOR,
@@ -235,6 +244,7 @@ const THEME_DEFAULTS: Required<StoredTheme> = {
   customImageUrl: null,
   desktopIconStyle: 'glass',
   dockStyle: 'floating',
+  dockSize: 'medium',
   desktopIconSize: 'small',
   desktopIconFontSize: 'medium',
   desktopIconFontWeight: 'medium',
@@ -280,18 +290,52 @@ const isValidWallpaperFit = (val: unknown): val is WallpaperFit =>
 
 const loadStored = (scope: string | null = activeUserScope): StoredTheme => {
   try {
-    return JSON.parse(localStorage.getItem(getThemeStorageKey(scope)) ?? '{}')
+    const parsed = JSON.parse(localStorage.getItem(getThemeStorageKey(scope)) ?? '{}') as StoredTheme
+    if ('customImageUrl' in parsed) {
+      delete parsed.customImageUrl
+    }
+    return parsed
   } catch {
     return {}
   }
 }
 
-const persist = (data: Partial<StoredTheme>) => {
+let remoteSyncTimer: number | null = null
+let applyingRemotePrefs = false
+
+const scheduleRemotePrefsSync = () => {
+  if (!activeUserScope || applyingRemotePrefs) return
+  if (remoteSyncTimer !== null) {
+    window.clearTimeout(remoteSyncTimer)
+  }
+  remoteSyncTimer = window.setTimeout(() => {
+    remoteSyncTimer = null
+    if (!activeUserScope) return
+    const payload = loadStored(activeUserScope)
+    delete payload.customImageUrl
+    payload.autoHideDock = useWindowStore.getState().autoHideDock
+    void putMyPreferences(payload as Record<string, unknown>).catch(() => {})
+  }, 400)
+}
+
+const persist = (data: Partial<StoredTheme>, syncRemote = true) => {
   try {
     const key = getThemeStorageKey()
     const existing = loadStored()
-    localStorage.setItem(key, JSON.stringify({ ...existing, ...data }))
-  } catch {}
+    const next: StoredTheme = {
+      ...existing,
+      ...data,
+      updatedAt: data.updatedAt ?? Date.now(),
+    }
+    // Custom wallpaper images live in server wallpaper_data, never inside localStorage JSON.
+    delete next.customImageUrl
+    localStorage.setItem(key, JSON.stringify(next))
+  } catch {
+    // storage quota or unavailable
+  }
+  if (syncRemote) {
+    scheduleRemotePrefsSync()
+  }
 }
 
 const applyTheme = (mode: ThemeMode, colorTheme: ColorTheme, customColor: string) => {
@@ -395,6 +439,7 @@ export const useThemeStore = create<ThemeStore>((set, get) => {
     customImageUrl: stored.customImageUrl ?? null,
     desktopIconStyle: stored.desktopIconStyle ?? 'glass',
     dockStyle: stored.dockStyle ?? 'floating',
+    dockSize: stored.dockSize ?? 'medium',
     desktopIconSize: stored.desktopIconSize ?? 'small',
     desktopIconFontSize: stored.desktopIconFontSize ?? 'medium',
     desktopIconFontWeight: stored.desktopIconFontWeight ?? 'medium',
@@ -500,6 +545,11 @@ export const useThemeStore = create<ThemeStore>((set, get) => {
       set({ dockStyle })
     },
 
+    setDockSize: (dockSize) => {
+      persist({ dockSize })
+      set({ dockSize })
+    },
+
     setDesktopIconSize: (desktopIconSize) => {
       persist({ desktopIconSize })
       set({ desktopIconSize })
@@ -593,7 +643,7 @@ export const useThemeStore = create<ThemeStore>((set, get) => {
           updates.wallpaperFit = res.fit
         }
 
-        persist(updates)
+        persist(updates, false)
         set(updates)
       } catch {
         // ignore
@@ -602,9 +652,100 @@ export const useThemeStore = create<ThemeStore>((set, get) => {
       }
     },
 
+    syncPreferences: async () => {
+      if (!activeUserScope) return
+      const scopeAtStart = activeUserScope
+      try {
+        const res = await getMyPreferences()
+        if (activeUserScope !== scopeAtStart) return
+        const local = loadStored(scopeAtStart)
+        const remote = (res?.data ?? null) as StoredTheme | null
+        const hasRemote = Boolean(remote && Object.keys(remote).length > 0)
+
+        if (!hasRemote) {
+          if (Object.keys(local).length > 0) {
+            const toPush: StoredTheme = {
+              ...local,
+              autoHideDock: useWindowStore.getState().autoHideDock,
+            }
+            delete toPush.customImageUrl
+            void putMyPreferences(toPush as Record<string, unknown>).catch(() => {})
+          }
+          return
+        }
+
+        const serverUpdatedAt = Math.max(
+          typeof remote?.updatedAt === 'number' ? remote.updatedAt : 0,
+          res?.updatedAt ? Date.parse(res.updatedAt) || 0 : 0,
+        )
+        const localUpdatedAt = typeof local.updatedAt === 'number' ? local.updatedAt : 0
+
+        if (localUpdatedAt > serverUpdatedAt && serverUpdatedAt > 0) {
+          const toPush: StoredTheme = {
+            ...local,
+            autoHideDock: useWindowStore.getState().autoHideDock,
+          }
+          delete toPush.customImageUrl
+          void putMyPreferences(toPush as Record<string, unknown>).catch(() => {})
+          return
+        }
+
+        const merged: StoredTheme = {
+          ...local,
+          ...remote,
+          updatedAt: serverUpdatedAt || Date.now(),
+        }
+        delete merged.customImageUrl
+
+        const mode: ThemeMode = merged.mode ?? THEME_DEFAULTS.mode
+        const colorTheme: ColorTheme = merged.colorTheme ?? THEME_DEFAULTS.colorTheme
+        const customThemeColor =
+          normalizeHexColor(merged.customThemeColor ?? '') ?? THEME_DEFAULTS.customThemeColor
+        const fontFamily = merged.fontFamily ?? THEME_DEFAULTS.fontFamily
+        const fontSize = merged.fontSize ?? THEME_DEFAULTS.fontSize
+
+        applyingRemotePrefs = true
+        try {
+          applyTheme(mode, colorTheme, customThemeColor)
+          applyFontFamily(fontFamily)
+          applyFontSize(fontSize)
+          persist(merged, false)
+          set({
+            ...THEME_DEFAULTS,
+            ...merged,
+            customImageUrl: get().customImageUrl,
+            mode,
+            colorTheme,
+            customThemeColor,
+            fontFamily,
+            fontSize,
+          })
+          if (typeof merged.autoHideDock === 'boolean') {
+            useWindowStore.getState().setAutoHideDock(merged.autoHideDock)
+          }
+        } finally {
+          applyingRemotePrefs = false
+        }
+      } catch {
+        // ignore preference sync error
+      }
+    },
+
     switchUserScope: (user) => {
       const nextScope = resolveUserScope(user)
       if (nextScope === activeUserScope) return
+      // Migrate fallback username-scoped prefs into numeric id scope so settings never reset after /me resolves.
+      if (user && typeof user.id === 'number' && user.id > 0 && user.username && nextScope === String(user.id)) {
+        const idStored = loadStored(nextScope)
+        if (Object.keys(idStored).length === 0) {
+          const legacyByName = loadStored(user.username)
+          if (Object.keys(legacyByName).length > 0) {
+            try {
+              localStorage.setItem(getThemeStorageKey(nextScope), JSON.stringify(legacyByName))
+            } catch {}
+          }
+        }
+      }
       activeUserScope = nextScope
       const nextStored = loadStored(nextScope)
       const mode: ThemeMode = nextStored.mode ?? THEME_DEFAULTS.mode
@@ -629,6 +770,14 @@ export const useThemeStore = create<ThemeStore>((set, get) => {
         isLocked: false,
         wallpaperLoading: false,
       })
+      if (typeof nextStored.autoHideDock === 'boolean') {
+        applyingRemotePrefs = true
+        try {
+          useWindowStore.getState().setAutoHideDock(nextStored.autoHideDock)
+        } finally {
+          applyingRemotePrefs = false
+        }
+      }
     },
 
     toggleMode: () => {
@@ -656,6 +805,8 @@ export const useThemeStore = create<ThemeStore>((set, get) => {
         customImageUrl: null,
         desktopIconStyle: 'glass',
         dockStyle: 'floating',
+        dockSize: 'medium',
+        autoHideDock: false,
         desktopIconSize: 'small',
         desktopIconFontSize: 'medium',
         desktopIconFontWeight: 'medium',
@@ -674,8 +825,17 @@ export const useThemeStore = create<ThemeStore>((set, get) => {
       applyFontFamily('outfit')
       applyFontSize('medium')
       try {
-        localStorage.setItem(getThemeStorageKey(), JSON.stringify(defaults))
+        const toStore: StoredTheme = { ...defaults, updatedAt: Date.now() }
+        delete toStore.customImageUrl
+        localStorage.setItem(getThemeStorageKey(), JSON.stringify(toStore))
       } catch {}
+      applyingRemotePrefs = true
+      try {
+        useWindowStore.getState().setAutoHideDock(false)
+      } finally {
+        applyingRemotePrefs = false
+      }
+      scheduleRemotePrefsSync()
       set({
         ...defaults,
         isLocked: false,
@@ -683,4 +843,12 @@ export const useThemeStore = create<ThemeStore>((set, get) => {
       })
     },
   }
+})
+
+let lastAutoHideDock = useWindowStore.getState().autoHideDock
+useWindowStore.subscribe((state) => {
+  if (state.autoHideDock === lastAutoHideDock) return
+  lastAutoHideDock = state.autoHideDock
+  if (applyingRemotePrefs) return
+  persist({ autoHideDock: state.autoHideDock })
 })

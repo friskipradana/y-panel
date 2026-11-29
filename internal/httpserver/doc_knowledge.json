@@ -6866,6 +6866,8 @@
     "Mengambang",
     "Bar Penuh",
     "Ringkas",
+    "Ukuran Dock",
+    "Kecil",
     "Kembalikan Semua Tampilan ke Bawaan",
     "Kembalikan tampilan ke bawaan?",
     "Ya, kembalikan",
@@ -7171,8 +7173,7 @@
     "Sudah disalin",
     "Terakhir terhubung {time}",
     "Belum pernah terhubung",
-    "{count} notifikasi",
-    "Terapkan"
+    "Ya, Simpan"
    ],
    "en": [
     "Desktop Icon Style",
@@ -7347,6 +7348,8 @@
     "Floating",
     "Full Bar",
     "Compact",
+    "Dock Size",
+    "Small",
     "Reset All UI & Appearance to Default",
     "Reset the appearance to the defaults?",
     "Yes, reset",
@@ -7665,7 +7668,6 @@
     "Device updated",
     "The device could not be updated",
     "The device could not be updated.",
-    "Device deleted",
     "Yes, Save"
    ]
   }

@@ -52,7 +52,6 @@ func (s *Server) routes() {
 	s.mux.HandleFunc("/api/v1/mcp", s.handleMCP)
 	s.mux.HandleFunc("/api/v1/mcp/", s.handleMCP)
 
-
 	// Users (admin+)
 	s.mux.Handle("GET /api/v1/users", s.requireRole(auth.AdminRole, http.HandlerFunc(s.handleListUsers)))
 	s.mux.Handle("GET /api/v1/users/table", s.requireRole(auth.AdminRole, http.HandlerFunc(s.handleUsersTable)))
@@ -141,6 +140,8 @@ func (s *Server) routes() {
 	s.mux.Handle("GET /api/v1/system/history", s.requireRole(auth.SuperadminRole, http.HandlerFunc(s.handleSystemHistory)))
 	s.mux.Handle("GET /api/v1/me/widgets", s.requireAuthV2(http.HandlerFunc(s.handleGetMyWidgets)))
 	s.mux.Handle("PUT /api/v1/me/widgets", s.requireAuthV2(http.HandlerFunc(s.handlePutMyWidgets)))
+	s.mux.Handle("GET /api/v1/me/preferences", s.requireAuthV2(http.HandlerFunc(s.handleGetMyPreferences)))
+	s.mux.Handle("PUT /api/v1/me/preferences", s.requireAuthV2(http.HandlerFunc(s.handlePutMyPreferences)))
 	s.mux.Handle("GET /api/v1/system/update", s.requireRole(auth.SuperadminRole, http.HandlerFunc(s.handleUpdateInfo)))
 	s.mux.Handle("GET /api/v1/system/update/status", s.requireRole(auth.SuperadminRole, http.HandlerFunc(s.handleUpdateStatus)))
 	s.mux.Handle("POST /api/v1/system/update/apply", s.requireRole(auth.SuperadminRole, http.HandlerFunc(s.handleUpdateApply)))
@@ -182,7 +183,7 @@ func (s *Server) routes() {
 	s.mux.Handle("POST /api/v1/me/hosting/quote", s.requireAuthV2(http.HandlerFunc(s.handleMyQuote)))
 	s.mux.Handle("POST /api/v1/me/hosting/renew", s.requireAuthV2(http.HandlerFunc(s.handleRenewMyPlan)))
 	s.mux.Handle("GET /api/v1/me/hosting/plan", s.requireAuthV2(http.HandlerFunc(s.handleMyPlan)))
-	s.mux.Handle("GET /api/v1/me/hosting/orders",s.requireAuthV2(http.HandlerFunc(s.handleListMyOrders)))
+	s.mux.Handle("GET /api/v1/me/hosting/orders", s.requireAuthV2(http.HandlerFunc(s.handleListMyOrders)))
 	s.mux.Handle("GET /api/v1/hosting/orders", s.requireRole(auth.SuperadminRole, http.HandlerFunc(s.handleListOrders)))
 	s.mux.Handle("POST /api/v1/hosting/orders/{id}/confirm", s.requireRole(auth.SuperadminRole, http.HandlerFunc(s.handleConfirmOrder)))
 	s.mux.Handle("POST /api/v1/hosting/orders/{id}/cancel", s.requireRole(auth.SuperadminRole, http.HandlerFunc(s.handleCancelOrder)))

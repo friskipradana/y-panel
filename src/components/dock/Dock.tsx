@@ -55,6 +55,24 @@ const CONTEXT_MENU_WIDTH = 178
 const CONTEXT_MENU_ESTIMATED_HEIGHT = 108
 const menuButtonClass = 'group flex w-full items-center gap-2.5 rounded-lg px-2.5 py-2 text-left text-[12px] font-medium transition cursor-pointer'
 
+const DOCK_SIZE_CFG = {
+  small: {
+    bar: { panel: 'gap-1.5 px-3 pb-2.5 pt-1.5', compact: 'gap-1 px-2 pb-2.5 pt-1.5', floating: 'gap-2 px-3 pb-3 pt-2' },
+    box: { compact: 'h-[28px] w-[28px] rounded-lg', normal: 'h-[32px] w-[32px] rounded-lg' },
+    icon: { compact: 16, normal: 18 },
+  },
+  medium: {
+    bar: { panel: 'gap-2 px-4 pb-3 pt-2', compact: 'gap-1.5 px-2.5 pb-3 pt-2', floating: 'gap-2.5 px-3.5 pb-4 pt-2.5' },
+    box: { compact: 'h-[32px] w-[32px] rounded-lg', normal: 'h-[38px] w-[38px] rounded-xl' },
+    icon: { compact: 19, normal: 22 },
+  },
+  large: {
+    bar: { panel: 'gap-2.5 px-5 pb-3.5 pt-2.5', compact: 'gap-2 px-3 pb-3.5 pt-2.5', floating: 'gap-3 px-4 pb-4 pt-3' },
+    box: { compact: 'h-[40px] w-[40px] rounded-xl', normal: 'h-[46px] w-[46px] rounded-xl' },
+    icon: { compact: 23, normal: 26 },
+  },
+} as const
+
 export function Dock() {
   const { t } = useI18n()
   const { openWindow, focusWindow, minimizeWindow, toggleDockAutoHide, closeWindowsByKind, closeWindow } = useWindowStore()
@@ -63,6 +81,7 @@ export function Dock() {
   const windows = useWindowStore(selectWindows)
   const desktopIconStyle = useThemeStore((state) => state.desktopIconStyle)
   const dockStyle = useThemeStore((state) => state.dockStyle)
+  const dockSize = useThemeStore((state) => state.dockSize)
   const role = useAuthStore((state) => state.user?.role)
 
   const [hovered, setHovered] = useState<string | null>(null)
@@ -188,18 +207,17 @@ export function Dock() {
 
   const isPanelDock = dockStyle === 'panel'
   const isCompactDock = dockStyle === 'compact'
+  const sizeCfg = DOCK_SIZE_CFG[dockSize] ?? DOCK_SIZE_CFG.medium
   const dockWrapperPositionClass = isPanelDock
     ? 'fixed bottom-0 left-0 right-0 flex flex-col items-center'
     : 'fixed left-1/2 bottom-[10px] flex -translate-x-1/2 flex-col items-center gap-1.5'
   const dockBarClass = isPanelDock
-    ? `relative flex w-full items-center justify-center gap-2 overflow-visible rounded-none border-t border-x-0 border-b-0 px-4 pb-3 pt-2 backdrop-blur-[24px] ${dockSurfaceClass}`
+    ? `relative flex w-full items-center justify-center overflow-visible rounded-none border-t border-x-0 border-b-0 backdrop-blur-[24px] ${sizeCfg.bar.panel} ${dockSurfaceClass}`
     : isCompactDock
-      ? `relative flex max-w-[calc(100vw-16px)] items-end gap-1.5 overflow-visible rounded-xl border px-2.5 pb-3 pt-2 backdrop-blur-[24px] ${dockSurfaceClass}`
-      : `relative flex max-w-[calc(100vw-16px)] items-end gap-2.5 overflow-visible rounded-2xl border px-3.5 pb-4 pt-2.5 backdrop-blur-[24px] ${dockSurfaceClass}`
-  const dockItemBoxClass = isCompactDock
-    ? 'flex h-[32px] w-[32px] items-center justify-center rounded-lg cursor-pointer'
-    : 'flex h-[38px] w-[38px] items-center justify-center rounded-xl cursor-pointer'
-  const dockIconPx = isCompactDock ? 19 : 22
+      ? `relative flex max-w-[calc(100vw-16px)] items-end overflow-visible rounded-xl border backdrop-blur-[24px] ${sizeCfg.bar.compact} ${dockSurfaceClass}`
+      : `relative flex max-w-[calc(100vw-16px)] items-end overflow-visible rounded-2xl border backdrop-blur-[24px] ${sizeCfg.bar.floating} ${dockSurfaceClass}`
+  const dockItemBoxClass = `flex items-center justify-center cursor-pointer ${isCompactDock ? sizeCfg.box.compact : sizeCfg.box.normal}`
+  const dockIconPx = isCompactDock ? sizeCfg.icon.compact : sizeCfg.icon.normal
 
   return (
     <>

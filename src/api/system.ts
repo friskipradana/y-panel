@@ -187,6 +187,17 @@ export const getMyWidgets = () => agentApi.get<WidgetLayoutResponse>('/api/v1/me
 export const putMyWidgets = (data: { placedWidgets: unknown; layoutViewport?: unknown; mobile?: unknown; notes?: unknown }) =>
   agentApi.put<{ ok: boolean }>('/api/v1/me/widgets', { data }).then((r) => r.data)
 
+export interface UserPreferencesResponse {
+  data: Record<string, unknown> | null
+  updatedAt: string | null
+}
+
+export const getMyPreferences = () =>
+  agentApi.get<UserPreferencesResponse>('/api/v1/me/preferences').then((r) => r.data)
+
+export const putMyPreferences = (data: Record<string, unknown>) =>
+  agentApi.put<{ ok: boolean }>('/api/v1/me/preferences', { data }).then((r) => r.data)
+
 export interface UpdateInfo {
   enabled: boolean
   current: string
