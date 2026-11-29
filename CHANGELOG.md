@@ -2,6 +2,15 @@
 
 Semua perubahan penting pada Reneo dicatat di berkas ini.
 
+## [1.93.0] - 2026-11-29
+
+Add desktop app folders with drag-to-group, popover launcher, and server sync.
+
+### Fitur baru
+- **desktop:** Add desktop app folders with drag-to-group, popover launcher, and server sync ([`3bdef88`](https://github.com/friskipradana/y-panel/commit/3bdef88))
+
+**Semua perubahan**: https://github.com/friskipradana/y-panel/compare/v1.92.0...v1.93.0
+
 ## [1.92.0] - 2026-11-29
 
 3 perubahan, utamanya sync desktop/dock preferences to server, add dock size option, harden CI/CD & release scripts.
