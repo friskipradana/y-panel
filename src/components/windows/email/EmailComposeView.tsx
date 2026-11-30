@@ -1,4 +1,4 @@
-import { useMutation } from '@tanstack/react-query'
+import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { Send } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { toast } from 'sonner'
@@ -24,6 +24,7 @@ const getApiError = (err: unknown, fallback: string) => {
 
 export function EmailComposeView({ overview, accounts, isDemo, prefill }: EmailComposeViewProps) {
   const { t } = useI18n()
+  const qc = useQueryClient()
 
   const activeAddresses = accounts.filter((a) => a.enabled).map((a) => a.address)
   const defaultFrom =
@@ -63,6 +64,7 @@ export function EmailComposeView({ overview, accounts, isDemo, prefill }: EmailC
         body: body.trim(),
       }),
     onSuccess: (res) => {
+      void qc.invalidateQueries({ queryKey: ['email-inbox'] })
       toast.success(t('email.compose.sent', { to: res.sentTo }))
       setToAddr('')
       setSubject('')

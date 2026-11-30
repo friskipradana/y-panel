@@ -65,10 +65,13 @@ func (s *Server) handleListInboxMessages(w http.ResponseWriter, r *http.Request)
 		}
 	}
 
-	unreadCount := 0
-	for _, it := range items {
-		if !it.IsRead {
-			unreadCount++
+	unreadCount, err := s.database.CountUnreadEmailMessages()
+	if err != nil {
+		unreadCount = 0
+		for _, it := range items {
+			if !it.IsRead {
+				unreadCount++
+			}
 		}
 	}
 
@@ -79,14 +82,30 @@ func (s *Server) handleListInboxMessages(w http.ResponseWriter, r *http.Request)
 	})
 }
 
+func parseInboxMessageID(r *http.Request) (int64, bool) {
+	idStr := strings.TrimSpace(r.PathValue("id"))
+	if idStr == "" {
+		trimmed := strings.TrimPrefix(r.URL.Path, "/api/v1/email/inbox/")
+		trimmed = strings.TrimSuffix(trimmed, "/read")
+		trimmed = strings.Trim(trimmed, "/")
+		if idx := strings.IndexByte(trimmed, '/'); idx >= 0 {
+			trimmed = trimmed[:idx]
+		}
+		idStr = trimmed
+	}
+	id, err := strconv.ParseInt(idStr, 10, 64)
+	if err != nil || id <= 0 {
+		return 0, false
+	}
+	return id, true
+}
+
 func (s *Server) handleGetInboxMessage(w http.ResponseWriter, r *http.Request) {
 	if !s.requireDatabase(w) {
 		return
 	}
-	idStr := strings.TrimPrefix(r.URL.Path, "/api/v1/email/inbox/")
-	idStr = strings.TrimSuffix(idStr, "/read")
-	id, err := strconv.ParseInt(idStr, 10, 64)
-	if err != nil || id <= 0 {
+	id, ok := parseInboxMessageID(r)
+	if !ok {
 		s.writeJSON(w, http.StatusBadRequest, jsonResponse{"error": "ID pesan tidak valid"})
 		return
 	}
@@ -115,13 +134,8 @@ func (s *Server) handleMarkInboxMessageRead(w http.ResponseWriter, r *http.Reque
 	if !s.requireDatabase(w) {
 		return
 	}
-	parts := strings.Split(strings.Trim(r.URL.Path, "/"), "/")
-	if len(parts) < 5 {
-		s.writeJSON(w, http.StatusBadRequest, jsonResponse{"error": "URL tidak valid"})
-		return
-	}
-	id, err := strconv.ParseInt(parts[3], 10, 64)
-	if err != nil || id <= 0 {
+	id, ok := parseInboxMessageID(r)
+	if !ok {
 		s.writeJSON(w, http.StatusBadRequest, jsonResponse{"error": "ID pesan tidak valid"})
 		return
 	}
@@ -142,9 +156,8 @@ func (s *Server) handleDeleteInboxMessage(w http.ResponseWriter, r *http.Request
 	if !s.requireDatabase(w) {
 		return
 	}
-	idStr := strings.TrimPrefix(r.URL.Path, "/api/v1/email/inbox/")
-	id, err := strconv.ParseInt(idStr, 10, 64)
-	if err != nil || id <= 0 {
+	id, ok := parseInboxMessageID(r)
+	if !ok {
 		s.writeJSON(w, http.StatusBadRequest, jsonResponse{"error": "ID pesan tidak valid"})
 		return
 	}
@@ -172,4 +185,3 @@ func (s *Server) handleSyncInbox(w http.ResponseWriter, r *http.Request) {
 		"synced": count,
 	})
 }
-

@@ -19,6 +19,7 @@ import { EmptyState, ErrorState, LoadingState } from '@/components/ui/states'
 import { Tabs } from '@/components/ui/Tabs'
 import { useWindowPollingActive } from '@/hooks/useWindowPollingActive'
 import { useI18n } from '@/lib/i18n'
+import type { WindowState } from '@/types'
 
 const DEFAULT_SERVICE_OPTIONS: EmailLogServiceOption[] = [
   { value: 'auto', label: 'Deteksi Otomatis' },
@@ -83,9 +84,9 @@ function Highlight({ text, term }: { text: string; term: string }) {
   )
 }
 
-export function EmailLogsView() {
+export function EmailLogsView({ win }: { win?: WindowState }) {
   const { t } = useI18n()
-  const pollingActive = useWindowPollingActive()
+  const pollingActive = useWindowPollingActive(win)
 
   const [service, setService] = useState('auto')
   const [limit, setLimit] = useState(160)

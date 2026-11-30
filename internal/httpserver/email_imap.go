@@ -5,6 +5,7 @@ import (
 	"crypto/tls"
 	"fmt"
 	"io"
+	"mime"
 	"net"
 	"net/mail"
 	"strconv"
@@ -122,16 +123,25 @@ func (s *Server) syncIMAPInbox(limit int) (int, error) {
 		}
 
 		if strings.Contains(line, "FETCH (RFC822 {") {
-			sizeStr := line[strings.Index(line, "{")+1 : strings.Index(line, "}")]
+			openIdx := strings.Index(line, "{")
+			closeIdx := strings.Index(line, "}")
+			if openIdx < 0 || closeIdx <= openIdx+1 {
+				continue
+			}
+			sizeStr := line[openIdx+1 : closeIdx]
 			size, _ := strconv.Atoi(sizeStr)
 			if size > 0 && size < 5<<20 { // max 5MB per email
 				buf := make([]byte, size)
 				if _, err := io.ReadFull(reader, buf); err == nil {
 					if msg, err := mail.ReadMessage(strings.NewReader(string(buf))); err == nil {
+						dec := new(mime.WordDecoder)
 						fromHeader := msg.Header.Get("From")
 						toHeader := msg.Header.Get("To")
 						subjectHeader := msg.Header.Get("Subject")
-						messageID := msg.Header.Get("Message-ID")
+						if decoded, err := dec.DecodeHeader(subjectHeader); err == nil {
+							subjectHeader = decoded
+						}
+						messageID := strings.TrimSpace(msg.Header.Get("Message-ID"))
 						dateHeader := msg.Header.Get("Date")
 
 						bodyBytes, _ := io.ReadAll(io.LimitReader(msg.Body, 1<<20))
@@ -142,6 +152,9 @@ func (s *Server) syncIMAPInbox(limit int) (int, error) {
 						if addr, err := mail.ParseAddress(fromHeader); err == nil {
 							fromAddr = addr.Address
 							fromName = addr.Name
+							if decoded, err := dec.DecodeHeader(fromName); err == nil {
+								fromName = decoded
+							}
 						}
 
 						receivedAt := time.Now()
@@ -149,7 +162,11 @@ func (s *Server) syncIMAPInbox(limit int) (int, error) {
 							receivedAt = parsedDate
 						}
 
-						// Check if message is already in database (by message_id or combination)
+						exists, _ := s.database.EmailMessageExists(messageID, fromAddr, subjectHeader, receivedAt)
+						if exists {
+							continue
+						}
+
 						dbMsg := database.EmailMessage{
 							Direction:  "inbound",
 							FromAddr:   fromAddr,
@@ -209,4 +226,3 @@ func parseExistsCount(resp string) int {
 	}
 	return 0
 }
-

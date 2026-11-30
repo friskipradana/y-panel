@@ -28,11 +28,11 @@ type EmailMessage struct {
 }
 
 type EmailMessageFilter struct {
-	Direction string
-	Query     string
+	Direction  string
+	Query      string
 	UnreadOnly bool
-	Limit     int
-	Offset    int
+	Limit      int
+	Offset     int
 }
 
 const emailMessageColumns = `id, account_id, direction, from_addr, from_name, to_addr, subject, snippet, body_text, body_html, is_read, is_starred, message_id, received_at, created_at`
@@ -157,3 +157,34 @@ func (m *Manager) DeleteEmailMessage(id int64) error {
 	return err
 }
 
+func (m *Manager) CountUnreadEmailMessages() (int, error) {
+	if !m.IsConnected() {
+		return 0, nil
+	}
+	var count int
+	err := m.db.QueryRow("SELECT COUNT(*) FROM email_messages WHERE is_read = false").Scan(&count)
+	return count, err
+}
+
+func (m *Manager) EmailMessageExists(messageID, fromAddr, subject string, receivedAt time.Time) (bool, error) {
+	if !m.IsConnected() {
+		return false, nil
+	}
+	if mid := strings.TrimSpace(messageID); mid != "" {
+		var exists bool
+		if err := m.db.QueryRow("SELECT EXISTS(SELECT 1 FROM email_messages WHERE message_id = $1)", mid).Scan(&exists); err != nil {
+			return false, err
+		}
+		if exists {
+			return true, nil
+		}
+	}
+	var exists bool
+	err := m.db.QueryRow(
+		"SELECT EXISTS(SELECT 1 FROM email_messages WHERE from_addr = $1 AND subject = $2 AND ABS(EXTRACT(EPOCH FROM (received_at - $3))) < 5)",
+		strings.TrimSpace(fromAddr),
+		strings.TrimSpace(subject),
+		receivedAt,
+	).Scan(&exists)
+	return exists, err
+}

@@ -39,7 +39,7 @@ export function EmailWindow({ win }: { win?: WindowState }) {
 
   const inboxQuery = useQuery({
     queryKey: ['email-inbox'],
-    queryFn: () => listInboxMessages({ limit: 1 }),
+    queryFn: () => listInboxMessages({ limit: 50 }),
     refetchInterval: pollingActive && tab === 'inbox' ? 15_000 : false,
   })
 
@@ -374,7 +374,7 @@ export function EmailWindow({ win }: { win?: WindowState }) {
 
       {tab === 'connection' && <EmailConnectionView overview={overview} />}
 
-      {tab === 'logs' && <EmailLogsView />}
+      {tab === 'logs' && <EmailLogsView win={win} />}
 
       <EmailAccountModal
         open={modalOpen}

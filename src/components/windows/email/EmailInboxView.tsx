@@ -69,6 +69,7 @@ export function EmailInboxView({ onReply }: EmailInboxViewProps) {
         return { ...old, items: nextItems, unread: nextItems.filter((m) => !m.isRead).length }
       })
     },
+    onError: (err) => toast.error(getApiError(err, t('email.inbox.syncFailed'))),
   })
 
   const deleteMut = useMutation({
@@ -113,14 +114,18 @@ export function EmailInboxView({ onReply }: EmailInboxViewProps) {
 
   const handleReplyClick = (msg: EmailInboxMessage) => {
     const subj = msg.subject.startsWith('Re:') ? msg.subject : `Re: ${msg.subject}`
-    onReply({ to: msg.fromAddr, subject: subj })
+    const target = msg.direction === 'outbound' ? msg.toAddr : msg.fromAddr
+    onReply({ to: target, subject: subj })
   }
 
   if (inboxQuery.isLoading) return <LoadingState>{t('common.loading')}</LoadingState>
   if (inboxQuery.isError) {
     return (
       <div className="p-4">
-        <ErrorState title={t('email.accounts.loadFailed')} hint={t('settings.payment.loadFailedHint')} />
+        <ErrorState
+          title={t('email.accounts.loadFailed')}
+          hint={getApiError(inboxQuery.error, t('email.inbox.emptyHint'))}
+        />
       </div>
     )
   }
@@ -221,7 +226,7 @@ export function EmailInboxView({ onReply }: EmailInboxViewProps) {
                   <div className="flex items-center justify-between gap-1.5">
                     <div className="flex items-center gap-1.5 min-w-0">
                       {!msg.isRead && (
-                        <span className="h-2 w-2 rounded-full bg-[var(--panel-primary-bg)] shrink-0" aria-label={t('email.inbox.filterUnread')} />
+                        <span className="h-2 w-2 rounded-full bg-[var(--panel-primary-solid)] shrink-0" aria-label={t('email.inbox.filterUnread')} />
                       )}
                       <span className={`truncate text-[12.5px] ${!msg.isRead ? 'font-bold text-[var(--win-text)]' : 'font-medium text-[var(--win-text)]'}`}>
                         {msg.fromName || msg.fromAddr}
@@ -274,11 +279,19 @@ export function EmailInboxView({ onReply }: EmailInboxViewProps) {
                     type="button"
                     variant="outline"
                     size="sm"
+                    disabled={markReadMut.isPending}
                     onClick={() => markReadMut.mutate({ id: selectedMessage.id, isRead: !selectedMessage.isRead })}
                   >
                     {selectedMessage.isRead ? t('email.inbox.markUnread') : t('email.inbox.markRead')}
                   </Button>
-                  <Button type="button" variant="outline" size="sm" className="hover:text-[var(--panel-danger-text)]" onClick={() => deleteMut.mutate(selectedMessage.id)}>
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="sm"
+                    loading={deleteMut.isPending}
+                    className="hover:text-[var(--panel-danger-text)]"
+                    onClick={() => deleteMut.mutate(selectedMessage.id)}
+                  >
                     {t('email.inbox.delete')}
                   </Button>
                 </div>
