@@ -2,6 +2,15 @@
 
 Semua perubahan penting pada Reneo dicatat di berkas ini.
 
+## [1.93.1] - 2026-12-01
+
+Fix /inbox/{id}/read ID parsing, stop limit=1 cache collision, deduplicate IMAP sync, and polish inbox UI.
+
+### Perbaikan
+- **email:** Fix /inbox/{id}/read ID parsing, stop limit=1 cache collision, deduplicate IMAP sync, and polish inbox UI ([`e343981`](https://github.com/friskipradana/y-panel/commit/e343981))
+
+**Semua perubahan**: https://github.com/friskipradana/y-panel/compare/v1.93.0...v1.93.1
+
 ## [1.93.0] - 2026-11-29
 
 Add desktop app folders with drag-to-group, popover launcher, and server sync.
