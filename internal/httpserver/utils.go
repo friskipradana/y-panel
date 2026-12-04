@@ -132,7 +132,7 @@ func requestKind(r *http.Request) string {
 	if strings.HasPrefix(r.URL.Path, "/api/") || r.URL.Path == "/healthz" {
 		return "api"
 	}
-	if strings.HasPrefix(r.URL.Path, "/assets/") || r.URL.Path == "/favicon.ico" || r.URL.Path == "/favicon.svg" || r.URL.Path == "/icons.svg" || strings.HasPrefix(r.URL.Path, "/ChatGPT Image ") {
+	if strings.HasPrefix(r.URL.Path, "/assets/") || strings.HasPrefix(r.URL.Path, "/icons/") || strings.HasPrefix(r.URL.Path, "/brand/") || strings.HasPrefix(r.URL.Path, "/wallpapers/") || strings.HasPrefix(r.URL.Path, "/doc-shots/") || r.URL.Path == "/favicon.ico" || r.URL.Path == "/favicon.svg" || r.URL.Path == "/icons.svg" || strings.HasPrefix(r.URL.Path, "/ChatGPT Image ") {
 		return "asset"
 	}
 	return "page"

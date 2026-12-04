@@ -1,7 +1,7 @@
 import { defineConfig, loadEnv, type ProxyOptions } from 'vite'
 import react from '@vitejs/plugin-react'
 import path from 'path'
-import { readFileSync } from 'fs'
+import { readdirSync, readFileSync } from 'fs'
 import type { ClientRequest, IncomingMessage, ServerResponse } from 'http'
 import type { Socket } from 'net'
 
@@ -91,6 +91,53 @@ function localeSplit() {
   }
 }
 
+// Bundle small panel & app SVGs from public/icons as data URIs so desktop/dock/window icons paint on frame 1 with 0 HTTP requests.
+function inlineIcons() {
+  const virtualId = 'virtual:reneo-icons'
+  const resolvedId = `\0${virtualId}`
+  const iconDirs = ['panel', 'apps']
+
+  const loadIconMap = (addWatch?: (file: string) => void): Record<string, string> => {
+    const out: Record<string, string> = {}
+    for (const dir of iconDirs) {
+      const absDir = path.resolve(__dirname, 'public/icons', dir)
+      let files: string[] = []
+      try {
+        files = readdirSync(absDir)
+      } catch {
+        continue
+      }
+      for (const name of files) {
+        if (!name.endsWith('.svg')) continue
+        const absFile = path.join(absDir, name)
+        addWatch?.(absFile)
+        const svg = readFileSync(absFile, 'utf-8').trim()
+        out[`/icons/${dir}/${name}`] = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`
+      }
+    }
+    return out
+  }
+
+  return {
+    name: 'reneo-inline-icons',
+    resolveId(id: string) {
+      return id === virtualId ? resolvedId : undefined
+    },
+    load(this: { addWatchFile(file: string): void }, id: string) {
+      if (id !== resolvedId) return undefined
+      const map = loadIconMap((file) => this.addWatchFile(file))
+      return `export default ${JSON.stringify(map)}`
+    },
+    handleHotUpdate(ctx: { file: string; server: { moduleGraph: { getModuleById(id: string): unknown; invalidateModule(mod: unknown): void } } }) {
+      if (/[\\/]public[\\/]icons[\\/](panel|apps)[\\/][^\\/]+\.svg$/i.test(ctx.file)) {
+        const mod = ctx.server.moduleGraph.getModuleById(resolvedId)
+        if (mod) ctx.server.moduleGraph.invalidateModule(mod)
+      }
+      return undefined
+    },
+  }
+}
+
 export default defineConfig(({ mode }) => {
   const env = loadEnv(mode, process.cwd(), '')
   const apiBase = env.VITE_API_BASE || '/api'
@@ -103,6 +150,7 @@ export default defineConfig(({ mode }) => {
     plugins: [
       react(),
       localeSplit(),
+      inlineIcons(),
       {
         name: 'reneo-async-css',
         apply: 'build',

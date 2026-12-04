@@ -1,4 +1,4 @@
-const CACHE_VERSION = 'reneo-pwa-v6'
+const CACHE_VERSION = 'reneo-pwa-v7'
 const APP_SHELL = [
   '/manifest.webmanifest',
   '/favicon.svg',
@@ -13,6 +13,7 @@ function isCacheableStaticPath(pathname) {
   return (
     pathname.startsWith('/assets/') ||
     pathname.startsWith('/brand/') ||
+    pathname.startsWith('/icons/') ||
     pathname === '/manifest.webmanifest' ||
     pathname === '/favicon.svg' ||
     pathname === '/favicon.ico' ||

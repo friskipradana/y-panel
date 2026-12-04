@@ -49,7 +49,7 @@ func (s *Server) requireHTMLAuthV2(next http.Handler) http.Handler {
 			return
 		}
 
-		if strings.HasPrefix(path, "/assets/") || strings.HasPrefix(path, "/doc-shots/") || path == "/favicon.ico" || path == "/favicon.svg" || path == "/icons.svg" || strings.HasPrefix(path, "/ChatGPT Image ") {
+		if strings.HasPrefix(path, "/assets/") || strings.HasPrefix(path, "/icons/") || strings.HasPrefix(path, "/doc-shots/") || path == "/favicon.ico" || path == "/favicon.svg" || path == "/icons.svg" || strings.HasPrefix(path, "/ChatGPT Image ") {
 			next.ServeHTTP(w, r)
 			return
 		}
@@ -633,5 +633,5 @@ func isPublicStaticFile(path string) bool {
 		"/favicon-48x48.png", "/pwa-maskable.svg":
 		return true
 	}
-	return strings.HasPrefix(path, "/brand/") || strings.HasPrefix(path, "/wallpapers/")
+	return strings.HasPrefix(path, "/brand/") || strings.HasPrefix(path, "/wallpapers/") || strings.HasPrefix(path, "/icons/")
 }

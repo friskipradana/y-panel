@@ -7,6 +7,11 @@ declare module 'virtual:locale/*' {
   export default dictionary
 }
 
+declare module 'virtual:reneo-icons' {
+  const inlineIcons: Record<string, string>
+  export default inlineIcons
+}
+
 interface ImportMetaEnv {
   readonly VITE_AGENT_BASE: string
   readonly VITE_AGENT_API_BASE: string

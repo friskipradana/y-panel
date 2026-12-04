@@ -643,6 +643,12 @@ func newFrontendHandler(frontendDir string) http.Handler {
 			// files in /assets/ carry a hash of their content in the name, so a browser can keep them for good
 			if strings.HasPrefix(r.URL.Path, "/assets/") {
 				w.Header().Set("Cache-Control", "public, max-age=31536000, immutable")
+			} else if strings.HasPrefix(r.URL.Path, "/icons/") {
+				if r.URL.Query().Get("v") != "" {
+					w.Header().Set("Cache-Control", "public, max-age=31536000, immutable")
+				} else {
+					w.Header().Set("Cache-Control", "public, max-age=604800, stale-while-revalidate=86400")
+				}
 			} else if r.URL.Path == "/sw.js" {
 				w.Header().Set("Cache-Control", "no-cache, no-store, must-revalidate")
 			} else if r.URL.Path == "/index.html" || r.URL.Path == "/manifest.webmanifest" {

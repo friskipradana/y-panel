@@ -18,6 +18,12 @@ import {
 } from 'lucide-react'
 import { IconBadge, type IconBadgeSize, type UiTone } from '@/components/ui/IconBadge'
 import type { WindowKind } from '@/types'
+import INLINE_ICONS from 'virtual:reneo-icons'
+
+function resolveInlineIcon(src: string): string {
+  const cleanPath = src.split(/[?#]/, 1)[0]
+  return INLINE_ICONS[cleanPath] || src
+}
 
 interface AppIconProps {
   kind: WindowKind | string
@@ -123,10 +129,14 @@ function resolveAppBadgeTone(color?: string): UiTone {
 function resolveIconImageSrc(iconKey?: string): string | null {
   const raw = (iconKey || '').trim()
   if (!raw) return null
-  if (/^https?:\/\//i.test(raw) || raw.startsWith('/')) {
+  if (/^https?:\/\//i.test(raw)) {
     return raw
   }
-  return BRAND_ICON_MAP[raw.toLowerCase()] || null
+  if (raw.startsWith('/')) {
+    return resolveInlineIcon(raw)
+  }
+  const mapped = BRAND_ICON_MAP[raw.toLowerCase()]
+  return mapped ? resolveInlineIcon(mapped) : null
 }
 
 export function InstalledAppBadge({
@@ -147,13 +157,15 @@ export function InstalledAppBadge({
   const key = (iconKey || '').toLowerCase()
   const brandSrc = !imgFailed ? resolveIconImageSrc(iconKey) : null
   if (brandSrc) {
+    const isInline = brandSrc.startsWith('data:')
     return (
       <IconBadge size={size} tone="neutral" className={className}>
         <img
           src={brandSrc}
           alt=""
           className="h-[72%] w-[72%] object-contain rounded-sm"
-          loading="lazy"
+          loading={isInline ? 'eager' : 'lazy'}
+          decoding={isInline ? 'sync' : 'async'}
           draggable={false}
           onError={() => setImgFailed(true)}
         />
@@ -205,6 +217,7 @@ export function InstalledAppGlyph({
           height={imgSize}
           className="object-contain rounded-sm"
           style={{ width: imgSize, height: imgSize }}
+          decoding={brandSrc.startsWith('data:') ? 'sync' : 'async'}
           draggable={false}
           onError={() => setImgFailed(true)}
         />
@@ -266,7 +279,7 @@ export function AppIcon({ kind, size = 24, className = '', style = {}, iconKey, 
   if (kind === 'installed-app' || iconKey) {
     return <InstalledAppGlyph iconKey={iconKey} iconColor={iconColor} size={size} className={className} style={style} />
   }
-  const panelSrc = PANEL_ICON_MAP[kind] || PANEL_ICON_MAP['installed-app']
+  const panelSrc = resolveInlineIcon(PANEL_ICON_MAP[kind] || PANEL_ICON_MAP['installed-app'])
 
   return (
     <span
@@ -284,6 +297,7 @@ export function AppIcon({ kind, size = 24, className = '', style = {}, iconKey, 
         height={size}
         className="object-contain"
         style={{ width: size, height: size }}
+        decoding={panelSrc.startsWith('data:') ? 'sync' : 'async'}
         draggable={false}
       />
     </span>
