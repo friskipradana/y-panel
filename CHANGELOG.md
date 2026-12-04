@@ -2,6 +2,15 @@
 
 Semua perubahan penting pada Reneo dicatat di berkas ini.
 
+## [1.93.2] - 2026-12-04
+
+Inline panel and app SVG icons at build time, bypass auth for /icons/, and cache icons in service worker.
+
+### Performa
+- **desktop:** Inline panel and app SVG icons at build time, bypass auth for /icons/, and cache icons in service worker ([`80f9a9c`](https://github.com/friskipradana/y-panel/commit/80f9a9c))
+
+**Semua perubahan**: https://github.com/friskipradana/y-panel/compare/v1.93.1...v1.93.2
+
 ## [1.93.1] - 2026-12-01
 
 Fix /inbox/{id}/read ID parsing, stop limit=1 cache collision, deduplicate IMAP sync, and polish inbox UI.
