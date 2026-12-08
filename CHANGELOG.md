@@ -2,6 +2,15 @@
 
 Semua perubahan penting pada Reneo dicatat di berkas ini.
 
+## [1.93.4] - 2026-12-08
+
+Prevent unsafe major version upgrades and improve upgrade reliability.
+
+### Fitur baru
+- **userdb:** Prevent unsafe major version upgrades and improve upgrade reliability ([`1074ae5`](https://github.com/friskipradana/y-panel/commit/1074ae5))
+
+**Semua perubahan**: https://github.com/friskipradana/y-panel/compare/v1.93.3...v1.93.4
+
 ## [1.93.3] - 2026-12-08
 
 3 perubahan, utamanya allow custom database versions.
