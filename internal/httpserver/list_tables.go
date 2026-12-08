@@ -16,7 +16,13 @@ import (
 
 func lower(s string) string { return strings.ToLower(s) }
 
+// containerName is what the row shows as its name: the database's own name when the container is
+// a managed database (the Docker window shows that, not the technical reneo-db-<id> name), else
+// the container's own name.
 func containerName(c docker.Container) string {
+	if name := c.Labels["panel.database_name"]; name != "" {
+		return name
+	}
 	if len(c.Names) > 0 {
 		return strings.TrimPrefix(c.Names[0], "/")
 	}
