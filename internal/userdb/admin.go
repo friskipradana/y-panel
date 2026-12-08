@@ -641,7 +641,11 @@ func Recreate(spec Spec) error {
 	return err
 }
 
-// Upgrade pulls the target image and recreates the container while preserving the persistent data volume.
+// Upgrade pulls the target image and recreates the container while preserving the persistent
+// data volume. It only swaps same-major versions (a cross-major jump needs pg_upgrade-style
+// migration this panel does not perform, see CrossesMajorVersion); if the new container crashes
+// right after starting, Upgrade removes it and returns the crash reason so the caller can roll
+// back to the previous version instead of leaving the database down.
 func Upgrade(ctx context.Context, spec Spec) error {
 	s := spec
 	s.build()
@@ -651,8 +655,23 @@ func Upgrade(ctx context.Context, spec Spec) error {
 	if _, err := docker(ctx, nil, "rm", "-f", ContainerName(spec.ID)); err != nil && !strings.Contains(err.Error(), "No such container") {
 		return err
 	}
-	_, err := docker(ctx, s.envValues, spec.RunArgs()...)
-	return err
+	if _, err := docker(ctx, s.envValues, spec.RunArgs()...); err != nil {
+		return err
+	}
+	if err := waitContainerHealthy(spec.ID, 8*time.Second); err != nil {
+		_, _ = docker(ctx, nil, "rm", "-f", ContainerName(spec.ID))
+		return err
+	}
+	return nil
+}
+
+// CrossesMajorVersion reports whether from and to are different major releases of the same
+// engine. Every supported engine refuses to start on a data directory written by a different
+// major version (PostgreSQL also changed its on-disk layout starting with 18), so swapping only
+// the image tag is safe for a patch/minor bump but not across majors.
+func CrossesMajorVersion(from, to string) bool {
+	fromMajor, toMajor := MajorVersion(from), MajorVersion(to)
+	return fromMajor != "" && toMajor != "" && fromMajor != toMajor
 }
 
 // ListUsers returns the accounts that can sign in to the database.

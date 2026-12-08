@@ -338,6 +338,15 @@ func (s *Server) handleUpgradeUserDatabase(w http.ResponseWriter, r *http.Reques
 	if targetVersion == "" {
 		targetVersion = engine.DefaultVersion
 	}
+	if userdb.CrossesMajorVersion(item.Version, targetVersion) {
+		s.writeJSON(w, http.StatusConflict, jsonResponse{
+			"error": fmt.Sprintf(
+				"Upgrading %s from a %s major version to %s is not supported in place: the data files of one major version cannot be read by another. Export the database from Backups, create a new one on %s, and import the export into it.",
+				engine.Label, userdb.MajorVersion(item.Version), targetVersion, targetVersion,
+			),
+		})
+		return
+	}
 
 	password, err := crypto.Decrypt(s.cfg.EncryptionKey, item.PasswordEncrypted)
 	if err != nil {

@@ -75,6 +75,20 @@ func ValidateName(name string) error {
 }
 
 // ValidateVersion accepts a plain image tag only (no registry, no digest).
+// MajorVersion returns the leading numeric component of a version tag, e.g. "17" for
+// "17.5" or "18-alpine". An unparsable tag (a bare suffix like "alpine") returns "".
+func MajorVersion(version string) string {
+	for i, r := range version {
+		if r < '0' || r > '9' {
+			if i == 0 {
+				return ""
+			}
+			return version[:i]
+		}
+	}
+	return version
+}
+
 func ValidateVersion(version string) error {
 	if version == "" {
 		return nil
@@ -313,6 +327,27 @@ func Stop(id int64) error {
 	defer cancel()
 	_, err := docker(ctx, nil, "stop", ContainerName(id))
 	return err
+}
+
+// waitContainerHealthy polls a just-started container for grace and reports an error
+// with its last log lines if it exits (crash loop) instead of staying up, so a failed
+// upgrade or recreate can be rolled back instead of left running a dead container.
+func waitContainerHealthy(id int64, grace time.Duration) error {
+	ctx, cancel := context.WithTimeout(context.Background(), grace+10*time.Second)
+	defer cancel()
+	name := ContainerName(id)
+	deadline := time.Now().Add(grace)
+	for {
+		status, err := docker(ctx, nil, "inspect", "-f", "{{.State.Status}}", name)
+		if err == nil && status != "running" && status != "created" {
+			logs, _ := docker(ctx, nil, "logs", "--tail", "40", name)
+			return fmt.Errorf("container exited (%s) right after starting: %s", status, firstLine(logs))
+		}
+		if time.Now().After(deadline) {
+			return nil
+		}
+		time.Sleep(500 * time.Millisecond)
+	}
 }
 
 // Remove deletes the container and its data volume.
