@@ -2,6 +2,21 @@
 
 Semua perubahan penting pada Reneo dicatat di berkas ini.
 
+## [1.93.3] - 2026-12-08
+
+3 perubahan, utamanya allow custom database versions.
+
+### Fitur baru
+- **database:** Allow custom database versions ([`ee084f1`](https://github.com/friskipradana/y-panel/commit/ee084f1))
+
+### Peningkatan
+- **database:** Update supported engine versions ([`3ac78f9`](https://github.com/friskipradana/y-panel/commit/3ac78f9))
+
+### Pemeliharaan
+- **docs:** Regenerate doc_knowledge.json ([`5634f48`](https://github.com/friskipradana/y-panel/commit/5634f48))
+
+**Semua perubahan**: https://github.com/friskipradana/y-panel/compare/v1.93.2...v1.93.3
+
 ## [1.93.2] - 2026-12-04
 
 Inline panel and app SVG icons at build time, bypass auth for /icons/, and cache icons in service worker.
