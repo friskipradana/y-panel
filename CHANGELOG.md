@@ -2,6 +2,15 @@
 
 Semua perubahan penting pada Reneo dicatat di berkas ini.
 
+## [1.93.6] - 2026-12-08
+
+Surface why the on-disk PostgreSQL major version check could not confirm a safe revert.
+
+### Perbaikan
+- **database:** Surface why the on-disk PostgreSQL major version check could not confirm a safe revert ([`c434961`](https://github.com/friskipradana/y-panel/commit/c434961))
+
+**Semua perubahan**: https://github.com/friskipradana/y-panel/compare/v1.93.5...v1.93.6
+
 ## [1.93.5] - 2026-12-08
 
 Allow reverting to the version the data on disk actually matches, even after a stale upgrade record.
