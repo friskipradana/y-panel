@@ -318,6 +318,7 @@ export function ContainersTab({ docker }: { docker: DockerWindowState }) {
           const name = container.Names?.[0]?.replace(/^\//, '') || container.Id.slice(0, 12)
           const stack = container.ProjectName || container.Labels?.['com.docker.compose.project'] || ''
           const isDatabase = container.Labels?.['reneo.kind'] === 'database'
+          const databaseName = container.Labels?.['panel.database_name'] || ''
           const isControl = isDatabaseControl(container)
           const isWhatsApp = isWaha(container)
           const isAppCatalog =
@@ -336,7 +337,9 @@ export function ContainersTab({ docker }: { docker: DockerWindowState }) {
                 <DockerContainerIcon />
                 <div className="docker-row__text">
                   <span className="docker-row__title">
-                    <span className="docker-app-name" title={name}>{name}</span>
+                    <span className="docker-app-name" title={databaseName ? `${databaseName} (${name})` : name}>
+                      {databaseName || name}
+                    </span>
                     {isDatabase ? (
                       <Badge tone="info" title={t('docker.databaseHint')}>{t('docker.databaseBadge')}</Badge>
                     ) : isControl ? (
@@ -347,7 +350,9 @@ export function ContainersTab({ docker }: { docker: DockerWindowState }) {
                       <Badge tone="info" title={t('docker.appCatalogHint')}>{t('docker.appCatalogBadge')}</Badge>
                     ) : null}
                   </span>
-                  <span className="docker-row__sub">{container.Image}{stack ? ` · ${stack}` : ''}</span>
+                  <span className="docker-row__sub">
+                    {container.Image}{databaseName ? ` · ${name}` : stack ? ` · ${stack}` : ''}
+                  </span>
                   <span className="docker-row__meta">
                     {container.Image}
                     {ipText !== '-' ? ` · ${ipText.replace(/\n/g, ', ')}` : ''}

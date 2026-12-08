@@ -12,6 +12,7 @@ import (
 	"os"
 	"os/exec"
 	"regexp"
+	"strconv"
 	"strings"
 	"time"
 )
@@ -129,9 +130,13 @@ type Spec struct {
 	ID        int64
 	OwnerID   int64
 	OwnerName string
-	Engine    Engine
-	Version   string
-	HostPort  int
+	// Name is the database's display name (as chosen in the panel), carried onto the
+	// container as a label so the Docker window can show it instead of just the technical
+	// reneo-db-<id> container name.
+	Name     string
+	Engine   Engine
+	Version  string
+	HostPort int
 	// AllowRemote publishes the port on every interface (the firewall chain of ApplyAccess must be in place) instead of 127.0.0.1
 	AllowRemote bool
 	Database    string
@@ -209,6 +214,25 @@ func (s Spec) bindAddress() string {
 	return "127.0.0.1"
 }
 
+// dataMount is where the engine's volume is bound inside the container. PostgreSQL 18 dropped
+// support for pointing PGDATA straight at a mounted volume (the old convention this panel, and
+// versions up to 17, still use): its entrypoint now insists on owning the parent directory itself
+// so it can lay out a major-version-specific subdirectory under it (pg_ctlcluster style), and
+// refuses to start otherwise -- even against a brand new, empty volume. See
+// https://github.com/docker-library/postgres/pull/1259.
+func (s Spec) dataMount() string {
+	if s.Engine.ID == "postgres" {
+		version := s.Version
+		if version == "" {
+			version = s.Engine.DefaultVersion
+		}
+		if major, err := strconv.Atoi(MajorVersion(version)); err == nil && major >= 18 {
+			return "/var/lib/postgresql"
+		}
+	}
+	return s.Engine.DataDir
+}
+
 // RunArgs returns the docker arguments (secrets are passed by name; their values
 // go in the process environment, see Create).
 func (s Spec) RunArgs() []string {
@@ -219,13 +243,16 @@ func (s Spec) RunArgs() []string {
 		"--name", ContainerName(s.ID),
 		"--restart", s.restartPolicy(),
 		"-p", fmt.Sprintf("%s:%d:%d", s.bindAddress(), s.HostPort, s.Engine.InternalPort),
-		"-v", volumeName(s.ID) + ":" + s.Engine.DataDir,
+		"-v", volumeName(s.ID) + ":" + s.dataMount(),
 		"--label", labelKind + "=database",
 		"--label", fmt.Sprintf("%s=%d", labelOwner, s.OwnerID),
 		// the same labels the panel puts on every container it creates, so the Docker window lists this one for its owner
 		"--label", fmt.Sprintf("panel.owner_id=%d", s.OwnerID),
 		"--label", "panel.owner_username=" + s.OwnerName,
 		"--label", "panel.source=database",
+	}
+	if s.Name != "" {
+		args = append(args, "--label", "panel.database_name="+s.Name)
 	}
 	if s.MemoryMB > 0 {
 		args = append(args, "--memory", fmt.Sprintf("%dm", s.MemoryMB))
@@ -279,6 +306,11 @@ func Create(spec Spec) error {
 		}
 	}
 	if _, err := docker(ctx, s.envValues, spec.RunArgs()...); err != nil {
+		// do not leave a half-created container or volume behind
+		_ = Remove(spec.ID)
+		return err
+	}
+	if err := waitContainerHealthy(spec.ID, 8*time.Second); err != nil {
 		// do not leave a half-created container or volume behind
 		_ = Remove(spec.ID)
 		return err

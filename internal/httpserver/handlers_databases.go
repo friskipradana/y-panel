@@ -166,7 +166,7 @@ func (s *Server) handleCreateUserDatabase(w http.ResponseWriter, r *http.Request
 	}
 
 	spec := userdb.Spec{
-		ID: row.ID, OwnerID: u.ID, OwnerName: u.Username, Engine: engine, Version: req.Version, HostPort: port,
+		ID: row.ID, OwnerID: u.ID, OwnerName: u.Username, Name: req.Name, Engine: engine, Version: req.Version, HostPort: port,
 		Database: dbName, User: dbUser, Password: password,
 	}
 	if quota != nil {
@@ -376,7 +376,7 @@ func (s *Server) handleUpgradeUserDatabase(w http.ResponseWriter, r *http.Reques
 	defer databaseAccessMu.Unlock()
 
 	spec := userdb.Spec{
-		ID: item.ID, OwnerID: u.ID, OwnerName: u.Username, Engine: engine, Version: targetVersion, HostPort: item.HostPort,
+		ID: item.ID, OwnerID: u.ID, OwnerName: u.Username, Name: item.Name, Engine: engine, Version: targetVersion, HostPort: item.HostPort,
 		Database: item.DatabaseName, User: item.Username, Password: password, AllowRemote: item.AccessMode == userdb.AccessIPs,
 	}
 	if quota, _ := s.database.GetUserQuota(u.ID); quota != nil {

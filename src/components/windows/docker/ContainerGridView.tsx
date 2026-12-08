@@ -133,6 +133,7 @@ export function ContainerGridView({
             const name = container.Names?.[0]?.replace(/^\//, '') || container.Id.slice(0, 12)
             const stack = container.ProjectName || container.Labels?.['com.docker.compose.project'] || ''
             const isDatabase = container.Labels?.['reneo.kind'] === 'database'
+            const databaseName = container.Labels?.['panel.database_name'] || ''
             const isControl = isDatabaseControl(container)
             const isWhatsApp = isWaha(container)
             const isAppCatalog =
@@ -151,7 +152,9 @@ export function ContainerGridView({
                       <DockerContainerIcon />
                       <div className="app-catalog-card__titles">
                         <div className="flex items-center gap-1.5 min-w-0">
-                          <span className="docker-app-name truncate" title={name}>{name}</span>
+                          <span className="docker-app-name truncate" title={databaseName ? `${databaseName} (${name})` : name}>
+                            {databaseName || name}
+                          </span>
                           {isDatabase ? (
                             <Badge tone="info" size="sm" title={t('docker.databaseHint')}>{t('docker.databaseBadge')}</Badge>
                           ) : isControl ? (
@@ -163,7 +166,7 @@ export function ContainerGridView({
                           ) : null}
                         </div>
                         <span className="docker-row__sub panel-mono truncate" title={container.Image}>
-                          {container.Image}{stack ? ` · ${stack}` : ''}
+                          {container.Image}{databaseName ? ` · ${name}` : stack ? ` · ${stack}` : ''}
                         </span>
                       </div>
                     </div>

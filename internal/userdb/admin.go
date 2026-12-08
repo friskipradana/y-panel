@@ -671,11 +671,18 @@ func Upgrade(ctx context.Context, spec Spec) error {
 // anything, but Upgrade used to report success anyway) can be told apart from a genuine
 // forward jump to a major version the data was never written in.
 func InspectPostgresDataMajorVersion(ctx context.Context, id int64) (string, error) {
-	out, err := docker(ctx, nil, "run", "--rm", "-v", volumeName(id)+":/inspect:ro", "alpine:3.20", "cat", "/inspect/PG_VERSION")
+	// PG_VERSION sits at the volume root for the pre-18 layout (PGDATA mounted directly), or
+	// under a major-versioned subdirectory for 18+ (pg_ctlcluster style); try both.
+	out, err := docker(ctx, nil, "run", "--rm", "-v", volumeName(id)+":/inspect:ro", "alpine:3.20",
+		"sh", "-c", "cat /inspect/PG_VERSION 2>/dev/null || cat /inspect/*/docker/PG_VERSION 2>/dev/null")
 	if err != nil {
 		return "", err
 	}
-	return strings.TrimSpace(out), nil
+	version := strings.TrimSpace(out)
+	if version == "" {
+		return "", errors.New("PG_VERSION not found in either the pre-18 or 18+ data layout")
+	}
+	return version, nil
 }
 
 // CrossesMajorVersion reports whether from and to are different major releases of the same

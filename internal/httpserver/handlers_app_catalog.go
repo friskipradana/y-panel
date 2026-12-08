@@ -1261,6 +1261,7 @@ func (s *Server) ensureManagedDependencyDB(actor *database.User, engineID, defau
 		ID:        row.ID,
 		OwnerID:   actor.ID,
 		OwnerName: actor.Username,
+		Name:      defaultName,
 		Engine:    engine,
 		Version:   engine.DefaultVersion,
 		HostPort:  port,

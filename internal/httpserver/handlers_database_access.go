@@ -83,7 +83,7 @@ func (s *Server) handleDatabaseSetAccess(w http.ResponseWriter, r *http.Request)
 	}
 	engine, _ := userdb.Lookup(item.Engine)
 	spec := userdb.Spec{
-		ID: item.ID, OwnerID: u.ID, OwnerName: u.Username, Engine: engine, Version: item.Version, HostPort: item.HostPort,
+		ID: item.ID, OwnerID: u.ID, OwnerName: u.Username, Name: item.Name, Engine: engine, Version: item.Version, HostPort: item.HostPort,
 		Database: item.DatabaseName, User: item.Username, Password: password, AllowRemote: req.Mode == userdb.AccessIPs,
 	}
 	if quota, _ := s.database.GetUserQuota(u.ID); quota != nil {
