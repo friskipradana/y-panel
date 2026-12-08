@@ -46,7 +46,14 @@ export function useListQuery(initial: Partial<ListQuery> = {}) {
   const [filters, setFilters] = useState<Record<string, string[]>>(initial.filters ?? {})
 
   useEffect(() => {
-    const timer = window.setTimeout(() => setSettled(text.trim()), SEARCH_DELAY_MS)
+    const trimmed = text.trim()
+    // Clearing the box should show everything right away, not keep the old search's
+    // results on screen for the rest of the debounce window.
+    if (trimmed === '') {
+      setSettled('')
+      return
+    }
+    const timer = window.setTimeout(() => setSettled(trimmed), SEARCH_DELAY_MS)
     return () => window.clearTimeout(timer)
   }, [text])
 
