@@ -2,6 +2,16 @@
 
 Semua perubahan penting pada Reneo dicatat di berkas ini.
 
+## [1.93.8] - 2026-12-08
+
+2 perubahan, utamanya search, sort and filter container rows by the database's own name, not just the technical container name.
+
+### Perbaikan
+- **docker:** Search, sort and filter container rows by the database's own name, not just the technical container name ([`0b10ec5`](https://github.com/friskipradana/y-panel/commit/0b10ec5))
+- **search:** Clear results immediately when the search box is emptied, instead of waiting out the debounce ([`f80518f`](https://github.com/friskipradana/y-panel/commit/f80518f))
+
+**Semua perubahan**: https://github.com/friskipradana/y-panel/compare/v1.93.7...v1.93.8
+
 ## [1.93.7] - 2026-12-08
 
 Correct PostgreSQL 18+ volume mount, health-check new containers before reporting success, and show the database's own name in the Docker window.
