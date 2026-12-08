@@ -2,6 +2,15 @@
 
 Semua perubahan penting pada Reneo dicatat di berkas ini.
 
+## [1.93.5] - 2026-12-08
+
+Allow reverting to the version the data on disk actually matches, even after a stale upgrade record.
+
+### Perbaikan
+- **database:** Allow reverting to the version the data on disk actually matches, even after a stale upgrade record ([`fbca05c`](https://github.com/friskipradana/y-panel/commit/fbca05c))
+
+**Semua perubahan**: https://github.com/friskipradana/y-panel/compare/v1.93.4...v1.93.5
+
 ## [1.93.4] - 2026-12-08
 
 Prevent unsafe major version upgrades and improve upgrade reliability.
