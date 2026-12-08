@@ -665,6 +665,19 @@ func Upgrade(ctx context.Context, spec Spec) error {
 	return nil
 }
 
+// InspectPostgresDataMajorVersion reads the PG_VERSION marker straight from a managed
+// PostgreSQL database's volume, without touching its container, so a stale version record
+// left behind by an earlier failed upgrade (the container crashed before it could write
+// anything, but Upgrade used to report success anyway) can be told apart from a genuine
+// forward jump to a major version the data was never written in.
+func InspectPostgresDataMajorVersion(ctx context.Context, id int64) (string, error) {
+	out, err := docker(ctx, nil, "run", "--rm", "-v", volumeName(id)+":/inspect:ro", "alpine:3.20", "cat", "/inspect/PG_VERSION")
+	if err != nil {
+		return "", err
+	}
+	return strings.TrimSpace(out), nil
+}
+
 // CrossesMajorVersion reports whether from and to are different major releases of the same
 // engine. Every supported engine refuses to start on a data directory written by a different
 // major version (PostgreSQL also changed its on-disk layout starting with 18), so swapping only

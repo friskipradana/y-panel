@@ -339,13 +339,24 @@ func (s *Server) handleUpgradeUserDatabase(w http.ResponseWriter, r *http.Reques
 		targetVersion = engine.DefaultVersion
 	}
 	if userdb.CrossesMajorVersion(item.Version, targetVersion) {
-		s.writeJSON(w, http.StatusConflict, jsonResponse{
-			"error": fmt.Sprintf(
-				"Upgrading %s from a %s major version to %s is not supported in place: the data files of one major version cannot be read by another. Export the database from Backups, create a new one on %s, and import the export into it.",
-				engine.Label, userdb.MajorVersion(item.Version), targetVersion, targetVersion,
-			),
-		})
-		return
+		// The stored version can lag the real data if an earlier upgrade crashed before
+		// writing anything (see Upgrade's health check): check what is actually on the
+		// volume before refusing a move back to the version the data really is in.
+		matchesData := false
+		if engine.ID == "postgres" {
+			if actual, inspectErr := userdb.InspectPostgresDataMajorVersion(r.Context(), item.ID); inspectErr == nil && actual == userdb.MajorVersion(targetVersion) {
+				matchesData = true
+			}
+		}
+		if !matchesData {
+			s.writeJSON(w, http.StatusConflict, jsonResponse{
+				"error": fmt.Sprintf(
+					"Upgrading %s from a %s major version to %s is not supported in place: the data files of one major version cannot be read by another. Export the database from Backups, create a new one on %s, and import the export into it.",
+					engine.Label, userdb.MajorVersion(item.Version), targetVersion, targetVersion,
+				),
+			})
+			return
+		}
 	}
 
 	password, err := crypto.Decrypt(s.cfg.EncryptionKey, item.PasswordEncrypted)
