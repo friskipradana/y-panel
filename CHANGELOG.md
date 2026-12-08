@@ -2,6 +2,15 @@
 
 Semua perubahan penting pada Reneo dicatat di berkas ini.
 
+## [1.93.7] - 2026-12-08
+
+Correct PostgreSQL 18+ volume mount, health-check new containers before reporting success, and show the database's own name in the Docker window.
+
+### Perbaikan
+- **database:** Correct PostgreSQL 18+ volume mount, health-check new containers before reporting success, and show the database's own name in the Docker window ([`fa3fc55`](https://github.com/friskipradana/y-panel/commit/fa3fc55))
+
+**Semua perubahan**: https://github.com/friskipradana/y-panel/compare/v1.93.6...v1.93.7
+
 ## [1.93.6] - 2026-12-08
 
 Surface why the on-disk PostgreSQL major version check could not confirm a safe revert.
