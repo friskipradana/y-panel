@@ -247,19 +247,38 @@
 }
 
 .ht-pane .xterm-screen,
-.ht-pane .xterm-helpers,
 .ht-pane .xterm-scroll-area {
   inset: 0;
+}
+
+.ht-pane .xterm-helpers {
+  pointer-events: none;
+}
+
+.ht-pane .xterm-helpers .xterm-helper-textarea,
+.ht-pane .xterm-helpers .composition-view {
+  pointer-events: auto;
+}
+
+.ht-pane .xterm-selection {
+  pointer-events: none;
 }
 
 .ht-pane .xterm-screen canvas {
   display: block;
 }
 
-.ht-pane .xterm .xterm-rows {
+.ht-pane .xterm .xterm-rows,
+.ht-pane .xterm .xterm-rows * {
   user-select: text;
   -webkit-user-select: text;
   -webkit-touch-callout: default;
+}
+
+.ht-pane .xterm .xterm-rows {
+  position: relative;
+  z-index: 2;
+  pointer-events: auto;
 }
 
 
@@ -838,7 +857,8 @@
 
   .ht-pane .xterm,
   .ht-pane .xterm-screen,
-  .ht-pane .xterm-rows {
+  .ht-pane .xterm-rows,
+  .ht-pane .xterm-rows * {
     user-select: text;
     -webkit-user-select: text;
     -webkit-touch-callout: default;
