@@ -2,6 +2,15 @@
 
 Semua perubahan penting pada Reneo dicatat di berkas ini.
 
+## [1.93.10] - 2026-12-12
+
+Update terminal selection and pointer event styles.
+
+### Peningkatan
+- **ui:** Update terminal selection and pointer event styles ([`8a9485c`](https://github.com/friskipradana/y-panel/commit/8a9485c))
+
+**Semua perubahan**: https://github.com/friskipradana/y-panel/compare/v1.93.9...v1.93.10
+
 ## [1.93.9] - 2026-12-12
 
 Improve terminal mobile experience and text selection.
