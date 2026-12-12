@@ -2,6 +2,15 @@
 
 Semua perubahan penting pada Reneo dicatat di berkas ini.
 
+## [1.93.9] - 2026-12-12
+
+Improve terminal mobile experience and text selection.
+
+### Fitur baru
+- **ui:** Improve terminal mobile experience and text selection ([`c6bacca`](https://github.com/friskipradana/y-panel/commit/c6bacca))
+
+**Semua perubahan**: https://github.com/friskipradana/y-panel/compare/v1.93.8...v1.93.9
+
 ## [1.93.8] - 2026-12-08
 
 2 perubahan, utamanya search, sort and filter container rows by the database's own name, not just the technical container name.
