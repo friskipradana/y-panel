@@ -86,6 +86,8 @@ export function TerminalKeyBar({ disabled, onKey, onCopy, onPaste, onZoom }: Ter
         type="button"
         className="ht-keybar__key ht-keybar__key--action"
         aria-label={t('terminal.copy.title')}
+        onMouseDown={(e) => e.preventDefault()}
+        onTouchStart={(e) => e.preventDefault()}
         onClick={onCopy}
       >
         <Copy size={14} strokeWidth={1.75} aria-hidden="true" />

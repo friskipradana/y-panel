@@ -1,7 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { toast } from 'sonner'
 import { TerminalKeyBar } from '@/components/windows/terminal/TerminalKeyBar'
-import { TerminalCopyModal } from '@/components/windows/terminal/TerminalCopyModal'
 import { TerminalTabPane } from '@/components/windows/terminal/TerminalTabPane'
 import { ChevronLeft, ChevronRight, Keyboard, MoreVertical, Plus, RefreshCcw, SquareTerminal, Trash2, X, Zap } from 'lucide-react'
 import 'xterm/css/xterm.css'
@@ -317,22 +316,21 @@ export function HostTerminalWindow({ win, authenticated }: { win?: WindowState; 
 
   const activeTab = useMemo(() => tabs.find((t) => t.id === activeTabId) ?? tabs[0], [tabs, activeTabId])
 
-  // the text of a terminal, for a phone that cannot select from the screen: the copy sheet shows it as plain text
-  const readersRef = useRef(new Map<number, () => string>())
   const selectionReadersRef = useRef(new Map<number, () => string>())
-  const [copyText, setCopyText] = useState<string | null>(null)
   const handleCopyAction = async () => {
-    const picked = selectionReadersRef.current.get(activeTab.id)?.() ?? ''
-    if (picked) {
-      try {
-        await copyTextToClipboard(picked)
-        toast.success(t('terminal.copy.copied'))
-      } catch {
-        toast.error(t('terminal.copy.failed'))
-      }
+    const picked =
+      selectionReadersRef.current.get(activeTab.id)?.() ||
+      (typeof window !== 'undefined' ? window.getSelection()?.toString() || '' : '')
+    if (!picked) {
+      toast.info(t('terminal.copy.hint'))
       return
     }
-    setCopyText(readersRef.current.get(activeTab.id)?.() ?? '')
+    try {
+      await copyTextToClipboard(picked)
+      toast.success(t('terminal.copy.copied'))
+    } catch {
+      toast.error(t('terminal.copy.failed'))
+    }
   }
   const pasteFromClipboard = async () => {
     try {
@@ -765,13 +763,45 @@ export function HostTerminalWindow({ win, authenticated }: { win?: WindowState; 
         </div>
         <div className="ht-tabbar-actions">{stripActions}</div>
       </div>
+      ) : isMobileLayout ? (
+      <div className="ht-tabbar ht-tabbar--single">
+        <div className="ht-tabbar-single__title">
+          <span
+            className={`ht-status-dot${activeTab.reconnecting ? ' ht-status-dot--pulse' : ''}`}
+            style={{ background: statusOf(activeTab).color }}
+          />
+          <span className="truncate">{activeTab.label}</span>
+        </div>
+        <div className="ht-tabbar-actions">
+          <button
+            type="button"
+            className={`ht-action-btn ht-action-btn--icon${showKeyBar ? ' ht-action-btn--active' : ''}`}
+            onClick={() => setShowKeyBar((v) => !v)}
+            title={showKeyBar ? t('terminal.hideKeys') : t('terminal.showKeys')}
+            aria-label={showKeyBar ? t('terminal.hideKeys') : t('terminal.showKeys')}
+          >
+            <Keyboard size={14} />
+          </button>
+          <button
+            type="button"
+            className="ht-action-btn ht-action-btn--icon"
+            disabled={activeTab.reconnecting}
+            onClick={handleReconnect}
+            title={activeTab.reconnecting ? t('hostTerminal.reconnecting') : t('hostTerminal.reconnect')}
+            aria-label={t('hostTerminal.reconnect')}
+          >
+            <RefreshCcw size={14} className={activeTab.reconnecting ? 'animate-spin' : ''} />
+          </button>
+          {menuActions}
+        </div>
+      </div>
       ) : null}
 
       {/* ── Terminal and, when asked for, the shortcut manager beside it ─ */}
       <div className="ht-body">
         <div className="ht-panes">
           {zoomHint ? <div className="ht-zoom-hint" role="status">{zoomHint}</div> : null}
-          {tabs.length === 1 ? (
+          {tabs.length === 1 && !isMobileLayout ? (
             // status | reconnect | actions; it stays on screen while the terminal is not connected
             <div className={`ht-floating-actions${activeTab.connected ? '' : ' ht-floating-actions--alert'}`}>
               <div className="ht-floating-group">
@@ -829,7 +859,6 @@ export function HostTerminalWindow({ win, authenticated }: { win?: WindowState; 
                 cur.sendInput = fn
                 tabActionsRef.current.set(tab.id, cur)
               }}
-              onReadText={(read) => { readersRef.current.set(tab.id, read) }}
               onConsumeSelection={(consume) => { selectionReadersRef.current.set(tab.id, consume) }}
             />
           ))}
@@ -912,7 +941,6 @@ export function HostTerminalWindow({ win, authenticated }: { win?: WindowState; 
           onZoom={zoom}
         />
       ) : null}
-      <TerminalCopyModal text={copyText ?? ''} open={copyText !== null} onClose={() => setCopyText(null)} />
     </div>
   )
 }
