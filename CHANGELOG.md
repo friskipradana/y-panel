@@ -2,6 +2,15 @@
 
 Semua perubahan penting pada Reneo dicatat di berkas ini.
 
+## [1.93.11] - 2026-12-24
+
+Improve WAHA dashboard domain management.
+
+### Fitur baru
+- **ui:** Improve WAHA dashboard domain management ([`57fb6f9`](https://github.com/friskipradana/y-panel/commit/57fb6f9))
+
+**Semua perubahan**: https://github.com/friskipradana/y-panel/compare/v1.93.10...v1.93.11
+
 ## [1.93.10] - 2026-12-12
 
 Update terminal selection and pointer event styles.
