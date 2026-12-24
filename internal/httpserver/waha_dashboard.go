@@ -1,6 +1,7 @@
 package httpserver
 
 import (
+	"context"
 	"crypto/hmac"
 	"crypto/rand"
 	"crypto/sha256"
@@ -8,6 +9,7 @@ import (
 	"encoding/hex"
 	"encoding/json"
 	"fmt"
+	"io"
 	"net"
 	"net/http"
 	"net/http/httputil"
@@ -30,6 +32,7 @@ import (
 const (
 	wahaDashEnterPath = "/__waha/enter"
 	wahaDashExitPath  = "/__waha/exit"
+	wahaDashProbePath = "/__waha/probe"
 	wahaDashCookie    = "reneo_waha_dashboard"
 	wahaDashLinkTTL   = 90 * time.Second
 	wahaDashSession   = 4 * time.Hour
@@ -175,9 +178,47 @@ func (s *Server) handleWahaDashboardLink(w http.ResponseWriter, r *http.Request)
 	if requestIsHTTPS(r) {
 		scheme = "https"
 	}
+	if s.wahaDashLeadsElsewhere(r.Context(), scheme+"://"+host) {
+		s.writeJSON(w, http.StatusConflict, jsonResponse{"error": host + " does not lead to this panel: change its domain so the route leads to the panel"})
+		return
+	}
 	token := s.wahaDashMint("enter", u.ID, wahaDashLinkTTL)
 	s.auditSensitiveAction(r, u, "notify.waha.dashboard_link", "ok", map[string]any{"host": host})
 	s.writeJSON(w, http.StatusOK, jsonResponse{"url": scheme + "://" + host + wahaDashEnterPath + "?t=" + url.QueryEscape(token)})
+}
+
+// wahaDashProbeAnswer is what only this panel can answer to a probe
+func (s *Server) wahaDashProbeAnswer(nonce string) string {
+	mac := hmac.New(sha256.New, s.wahaDashSigningKey())
+	mac.Write([]byte("probe|" + nonce))
+	return hex.EncodeToString(mac.Sum(nil))
+}
+
+// wahaDashLeadsElsewhere says whether something other than this panel answers on the dashboard address, such as WAHA
+// itself behind a route that skips the panel. Only a plain page or a 404 counts: a server that cannot reach its own
+// public address, or a login or challenge page in front of it, says nothing about where the browser will end up.
+func (s *Server) wahaDashLeadsElsewhere(ctx context.Context, base string) bool {
+	ctx, cancel := context.WithTimeout(ctx, 5*time.Second)
+	defer cancel()
+	nonce := randomToken(12)
+	req, err := http.NewRequestWithContext(ctx, http.MethodGet, base+wahaDashProbePath+"?n="+nonce, nil)
+	if err != nil {
+		return false
+	}
+	client := &http.Client{CheckRedirect: func(*http.Request, []*http.Request) error { return http.ErrUseLastResponse }}
+	res, err := client.Do(req)
+	if err != nil {
+		return false
+	}
+	defer res.Body.Close()
+	if res.StatusCode != http.StatusOK && res.StatusCode != http.StatusNotFound {
+		return false
+	}
+	body, err := io.ReadAll(io.LimitReader(res.Body, 256))
+	if err != nil {
+		return false
+	}
+	return !hmac.Equal(body, []byte(s.wahaDashProbeAnswer(nonce)))
 }
 
 // The address of the dashboard
@@ -200,6 +241,9 @@ func (s *Server) serveWahaDashboard(w http.ResponseWriter, r *http.Request) {
 	switch r.URL.Path {
 	case wahaDashEnterPath:
 		s.wahaDashboardEnter(w, r)
+		return
+	case wahaDashProbePath:
+		_, _ = io.WriteString(w, s.wahaDashProbeAnswer(r.URL.Query().Get("n")))
 		return
 	case wahaDashExitPath:
 		http.SetCookie(w, &http.Cookie{Name: wahaDashCookie, Value: "", Path: "/", MaxAge: -1, HttpOnly: true})

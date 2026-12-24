@@ -5,6 +5,7 @@ import { getWahaDashboardHost, openWahaDashboard, setWahaDashboardHost } from '@
 import { Button } from '@/components/ui/Button'
 import { RouteDomainModal, type RouteSubject } from '@/components/windows/tunnels/RouteDomainModal'
 import { useI18n } from '@/lib/i18n'
+import { localizeServerMessage } from '@/lib/serverMessages'
 
 const apiError = (error: unknown, fallback: string) =>
   (error as { response?: { data?: { error?: string } } })?.response?.data?.error ?? fallback
@@ -32,7 +33,10 @@ export function WahaDashboard({ running }: { running: boolean }) {
   const open = useMutation({
     mutationFn: openWahaDashboard,
     onSuccess: (data) => window.open(data.url, '_blank', 'noopener,noreferrer'),
-    onError: (error) => toast.error(apiError(error, t('notify.waha.openFailed'))),
+    onError: (error) => {
+      const message = apiError(error, t('notify.waha.openFailed'))
+      toast.error(localizeServerMessage(message) ?? message)
+    },
   })
 
   // the route leads to the panel, not to WAHA: the panel is what lets only the superadmin in

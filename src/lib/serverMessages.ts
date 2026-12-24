@@ -58,6 +58,7 @@ const RULES: [RegExp, string, string[]][] = [
   [/^the limit of 20 devices is reached/, 'server.deviceLimit', []],
   [/^a device with this name already exists/, 'server.deviceExists', []],
   [/^this device is not registered/, 'server.deviceUnknown', []],
+  [/^(\S+) does not lead to this panel: /, 'notify.waha.notPanel', ['host']],
   [/^unauthorized$/, 'server.unauthorized', []],
   [/^invalid JSON(?: body)?$/, 'server.invalidJson', []],
   [/^not found$/, 'server.notFound', []],

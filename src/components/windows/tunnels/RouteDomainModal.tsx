@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { ExternalLink, Globe2 } from 'lucide-react'
 import { toast } from 'sonner'
-import { createTunnel, getCFConfig, getCFZones, listCloudflareTunnelProfiles, listTunnels } from '@/api/agent'
+import { createTunnel, getCFConfig, getCFZones, listCloudflareTunnelProfiles, listTunnels, updateTunnel } from '@/api/agent'
 import { alertLib } from '@/lib/alert'
 import { Badge } from '@/components/ui/Badge'
 import { Button } from '@/components/ui/Button'
@@ -100,9 +100,13 @@ function DomainForm({ subject, onClose, onConnected }: RouteDomainModalProps) {
     }
   })
 
+  // the dashboard of WAHA takes over the route its address already has: a second one would leave the old one in place
+  const existing = kind === 'waha' && hostname ? (routes.data?.items ?? []).find((route) => (route.cfHostname || '').toLowerCase() === hostname) : undefined
+  const targetUrl = `${protocol}://${target?.host}:${target?.port}`
+
   const create = useMutation({
-    mutationFn: () =>
-      createTunnel({
+    mutationFn: async () => {
+      const payload = {
         name: name || subdomain,
         subdomain,
         domain: zone?.name ?? '',
@@ -111,9 +115,10 @@ function DomainForm({ subject, onClose, onConnected }: RouteDomainModalProps) {
         protocol,
         ip: target?.host ?? 'localhost',
         port: String(target?.port ?? ''),
-        profileId: effectiveProfile,
         projectId: subject?.projectId ?? null,
-      }),
+      }
+      return existing ? updateTunnel(existing.id, payload) : createTunnel({ ...payload, profileId: effectiveProfile })
+    },
     onSuccess: (res) => {
       toast.success(t('docker.domain.created', { host: hostname }), { description: res.message })
       void qc.invalidateQueries({ queryKey: ['tunnels'] })
@@ -125,6 +130,18 @@ function DomainForm({ subject, onClose, onConnected }: RouteDomainModalProps) {
     onError: (e) =>
       alertLib.fire(t('docker.domain.failed'), (e as { response?: { data?: { error?: string } } })?.response?.data?.error ?? t('docker.unknownError'), 'error', 'apps'),
   })
+
+  const submit = async () => {
+    if (existing && existing.targetUrl !== targetUrl) {
+      const ok = await alertLib.confirm(
+        t('notify.waha.replaceRouteTitle'),
+        t('notify.waha.replaceRouteText', { host: hostname, from: existing.targetUrl, to: targetUrl }),
+        t('notify.waha.replaceRouteAction'),
+      )
+      if (!ok) return
+    }
+    create.mutate()
+  }
 
   const openCloudflare = () => {
     useWindowStore.getState().openWindow('tunnels')
@@ -177,7 +194,7 @@ function DomainForm({ subject, onClose, onConnected }: RouteDomainModalProps) {
         ) : showForm ? (
           <>
             <Button variant="ghost" onClick={() => (linked.length > 0 ? setAdding(false) : onClose())}>{t('common.cancel')}</Button>
-            <Button variant="primary" loading={create.isPending} disabled={!canSubmit} onClick={() => create.mutate()}>
+            <Button variant="primary" loading={create.isPending} disabled={!canSubmit} onClick={() => void submit()}>
               {t('docker.domain.connect')}
             </Button>
           </>

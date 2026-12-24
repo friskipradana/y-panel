@@ -1,6 +1,7 @@
 package httpserver
 
 import (
+	"context"
 	"encoding/base64"
 	"encoding/json"
 	"net/http"
@@ -194,6 +195,37 @@ func TestIntegrationTheWahaDashboardIsForTheSuperadminThroughAOneTimeLink(t *tes
 	}
 	if f.s.notify.WahaDashboardHost() != "" {
 		t.Fatal("the address is cleared")
+	}
+}
+
+func TestTheDashboardLinkNoticesAnAddressThatSkipsThePanel(t *testing.T) {
+	s := &Server{}
+	s.cfg.EncryptionKey = "key-of-this-panel"
+	other := &Server{}
+	other.cfg.EncryptionKey = "key-of-another-panel"
+	status := func(code int) http.HandlerFunc {
+		return func(w http.ResponseWriter, _ *http.Request) { w.WriteHeader(code) }
+	}
+	for name, c := range map[string]struct {
+		handler http.HandlerFunc
+		want    bool
+	}{
+		"this panel":            {s.serveWahaDashboard, false},
+		"another panel":         {other.serveWahaDashboard, true},
+		"WAHA itself":           {status(404), true},
+		"some page":             {status(200), true},
+		"a challenge in front":  {status(403), false},
+		"a login in front":      {status(302), false},
+		"a tunnel that is down": {status(530), false},
+	} {
+		srv := httptest.NewServer(c.handler)
+		if got := s.wahaDashLeadsElsewhere(context.Background(), srv.URL); got != c.want {
+			t.Errorf("%s: got %v want %v", name, got, c.want)
+		}
+		srv.Close()
+		if s.wahaDashLeadsElsewhere(context.Background(), srv.URL) {
+			t.Errorf("%s: an address that cannot be reached says nothing", name)
+		}
 	}
 }
 
