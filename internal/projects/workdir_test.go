@@ -66,3 +66,30 @@ func TestRuntimeEnvDropsAgentSecrets(t *testing.T) {
 		t.Fatal("PORT missing")
 	}
 }
+
+func TestMergeRuntimeEnvPreservesToolchainPath(t *testing.T) {
+	t.Setenv("PANEL_SESSION_SECRET", "topsecret")
+	existing := []string{
+		"PATH=/home/panel-u/.bun/bin:/home/panel-u/.reneo/node/current/bin:/usr/bin",
+		"HOME=/home/panel-u",
+		"BUN_INSTALL=/home/panel-u/.bun",
+	}
+	merged := strings.Join(mergeRuntimeEnv(existing, 10004), "\n")
+	for _, want := range []string{
+		"PATH=/home/panel-u/.bun/bin:/home/panel-u/.reneo/node/current/bin:/usr/bin",
+		"HOME=/home/panel-u",
+		"BUN_INSTALL=/home/panel-u/.bun",
+		"PORT=10004",
+	} {
+		if !strings.Contains(merged, want) {
+			t.Fatalf("merged env missing %q:\n%s", want, merged)
+		}
+	}
+	if strings.Contains(merged, "topsecret") || strings.Contains(merged, "PANEL_SESSION_SECRET") {
+		t.Fatalf("merged env leaked agent secret:\n%s", merged)
+	}
+	fallback := strings.Join(mergeRuntimeEnv(nil, 10004), "\n")
+	if !strings.Contains(fallback, "PORT=10004") {
+		t.Fatalf("fallback env missing PORT=10004:\n%s", fallback)
+	}
+}

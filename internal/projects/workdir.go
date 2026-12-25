@@ -110,6 +110,44 @@ func RuntimeEnv(port int) []string {
 	return env
 }
 
+// mergeRuntimeEnv keeps the per-user toolchain environment produced by osuser.WrapCommand
+// (PATH, HOME, USER, LOGNAME, toolchain vars) while ensuring PORT and safe defaults are set.
+func mergeRuntimeEnv(existing []string, port int) []string {
+	defaults := RuntimeEnv(port)
+	if len(existing) == 0 {
+		return defaults
+	}
+	portEntry := fmt.Sprintf("PORT=%d", port)
+	out := make([]string, 0, len(existing)+len(defaults))
+	seen := make(map[string]bool, len(existing))
+	portSet := false
+	for _, entry := range existing {
+		key, _, hasEq := strings.Cut(entry, "=")
+		if hasEq {
+			seen[key] = true
+			if key == "PORT" {
+				out = append(out, portEntry)
+				portSet = true
+				continue
+			}
+		}
+		out = append(out, entry)
+	}
+	if !portSet {
+		out = append(out, portEntry)
+		seen["PORT"] = true
+	}
+	for _, entry := range defaults {
+		key, _, hasEq := strings.Cut(entry, "=")
+		if !hasEq || key == "PATH" || seen[key] {
+			continue
+		}
+		out = append(out, entry)
+		seen[key] = true
+	}
+	return out
+}
+
 func safePath() string {
 	if value := os.Getenv("PATH"); value != "" {
 		return value

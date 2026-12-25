@@ -10,7 +10,7 @@ import (
 const (
 	defaultMaxQueuedChunks = 128
 	defaultMaxQueuedBytes  = 512 * 1024
-	defaultCoalesceMaxByte = 32 * 1024
+	defaultCoalesceMaxByte = 64 * 1024
 )
 
 var (

@@ -3,7 +3,9 @@ import { closeTerminalSession, listTerminalSessions, startTerminalSession } from
 import { runtimeLogger } from '@/lib/runtimeLogger'
 import {
   HEARTBEAT_MS,
+  INPUT_SILENCE_MS,
   MAX_PENDING_INPUT,
+  PROBE_TIMEOUT_MS,
   RECONNECT_MAX_ATTEMPTS,
   STALE_AFTER_MS,
   WATCHDOG_MS,
@@ -44,6 +46,8 @@ export function useTerminalSession(options?: UseTerminalSessionOptions) {
   const heartbeatRef = useRef<number | null>(null)
   const watchdogRef = useRef<number | null>(null)
   const lastRxRef = useRef(0)
+  const lastInputRef = useRef(0)
+  const probeAtRef = useRef(0)
   const pendingInputRef = useRef<string[]>([])
   const terminalSizeRef = useRef({ cols: 120, rows: 32 })
   const outputListenerRef = useRef<((chunk: string) => void) | null>(null)
@@ -146,11 +150,37 @@ export function useTerminalSession(options?: UseTerminalSessionOptions) {
       pendingInputRef.current = []
       for (const data of pending) socket.send(JSON.stringify({ type: 'input', data }))
 
+      probeAtRef.current = 0
+      lastInputRef.current = 0
       heartbeatRef.current = window.setInterval(() => {
         if (socket.readyState === WebSocket.OPEN) socket.send(JSON.stringify({ type: 'ping' }))
       }, HEARTBEAT_MS)
+      // A half-open socket (sleep, network switch) still reports OPEN, so typed keys vanish.
+      // Probe when input gets no echo, and drop the socket when the probe goes unanswered.
+      // close() on a dead socket can wait long for the handshake, so detach it and reconnect now.
+      const dropDead = () => {
+        if (!isCurrent()) return
+        cleanupSocket(true)
+        setConnected(false)
+        scheduleReconnect(epoch, true)
+      }
       watchdogRef.current = window.setInterval(() => {
-        if (Date.now() - lastRxRef.current > STALE_AFTER_MS) socket.close()
+        const now = Date.now()
+        if (now - lastRxRef.current > STALE_AFTER_MS) {
+          dropDead()
+          return
+        }
+        const probeAt = probeAtRef.current
+        if (probeAt) {
+          if (lastRxRef.current >= probeAt) probeAtRef.current = 0
+          else if (now - probeAt > PROBE_TIMEOUT_MS) dropDead()
+          return
+        }
+        const lastInput = lastInputRef.current
+        if (lastInput > lastRxRef.current && now - lastInput > INPUT_SILENCE_MS && socket.readyState === WebSocket.OPEN) {
+          probeAtRef.current = now
+          socket.send(JSON.stringify({ type: 'ping' }))
+        }
       }, WATCHDOG_MS)
     }
 
@@ -317,7 +347,15 @@ export function useTerminalSession(options?: UseTerminalSessionOptions) {
   useEffect(() => {
     const kick = () => {
       if (manualCloseRef.current || backendClosedRef.current || !sessionIdRef.current) return
-      if (socketRef.current?.readyState === WebSocket.OPEN) return
+      const socket = socketRef.current
+      if (socket?.readyState === WebSocket.OPEN) {
+        // the socket may be dead after sleep; the watchdog closes it if this ping gets no answer
+        if (!probeAtRef.current) {
+          probeAtRef.current = Date.now()
+          socket.send(JSON.stringify({ type: 'ping' }))
+        }
+        return
+      }
       attemptRef.current = 0
       scheduleReconnect(sessionEpochRef.current, true)
     }
@@ -333,6 +371,7 @@ export function useTerminalSession(options?: UseTerminalSessionOptions) {
   const sendInput = useCallback(async (input: string) => {
     if (socketRef.current?.readyState === WebSocket.OPEN) {
       socketRef.current.send(JSON.stringify({ type: 'input', data: input }))
+      lastInputRef.current = Date.now()
       return
     }
     if (sessionIdRef.current && !backendClosedRef.current && !manualCloseRef.current) {

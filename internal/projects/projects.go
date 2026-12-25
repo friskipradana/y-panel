@@ -21,6 +21,7 @@ import (
 	"github.com/friskipradana/panel-desktop-ui/internal/database"
 	"github.com/friskipradana/panel-desktop-ui/internal/osuser"
 	"github.com/friskipradana/panel-desktop-ui/internal/performance"
+	"github.com/friskipradana/panel-desktop-ui/internal/toolchain"
 )
 
 // Port range allocation per user: each user gets a contiguous block.
@@ -321,8 +322,8 @@ func (m *Manager) launchEntry(e *entry) error {
 		return err
 	}
 	cmd.Dir = e.dir
-	// never hand the agent's own environment (secrets, DSN, keys) to user code
-	cmd.Env = RuntimeEnv(e.project.AssignedPort)
+	// keep the per-user toolchain env from WrapCommand and add PORT/safe defaults without agent secrets
+	cmd.Env = mergeRuntimeEnv(cmd.Env, e.project.AssignedPort)
 	// the variables of the project, then the one the panel gives a static process
 	env, err := m.projectEnv(&e.project)
 	if err != nil {
@@ -932,6 +933,14 @@ func buildCommand(user *database.User, p *database.Project) (*exec.Cmd, error) {
 
 // finishCommand puts a command under the limits and the account of the project
 func finishCommand(user *database.User, cmd *exec.Cmd) (*exec.Cmd, error) {
+	// Resolve bare commands (node, npm, bun) from the account's own toolchain before failing with ErrNotFound
+	if user != nil && errors.Is(cmd.Err, exec.ErrNotFound) && len(cmd.Args) > 0 {
+		home := osuser.ResolveHomeDir(user.Username)
+		if own := toolchain.ResolveCommand(cmd.Args[0], home); own != "" {
+			cmd.Path = own
+			cmd.Err = nil
+		}
+	}
 	// a program that is not installed says so now, not as a process that ends at once
 	if cmd.Err != nil {
 		return nil, cmd.Err

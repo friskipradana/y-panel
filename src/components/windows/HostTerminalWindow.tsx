@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { toast } from 'sonner'
 import { TerminalKeyBar } from '@/components/windows/terminal/TerminalKeyBar'
 import { TerminalTabPane } from '@/components/windows/terminal/TerminalTabPane'
-import { ChevronLeft, ChevronRight, Keyboard, MoreVertical, Plus, RefreshCcw, SquareTerminal, Trash2, X, Zap } from 'lucide-react'
+import { Keyboard, Plus, RefreshCcw, SquareTerminal, Trash2, X, Zap } from 'lucide-react'
 import 'xterm/css/xterm.css'
 import { useIsMobileLayout } from '@/hooks/useIsMobileLayout'
 import { useWindowStore, selectGlobalContentZoom, selectGlobalFontIndex, selectGlobalTerminalFontSize, TERMINAL_FONT_DEFAULT } from '@/store/windowStore'
@@ -79,14 +79,6 @@ function saveStoredTerminalState(state: StoredTerminalState) {
   } catch {
     // Ignore storage errors
   }
-}
-
-// What a terminal's state is called and which color shows it
-function statusOf(tab: Tab) {
-  if (tab.error) return { key: 'error', color: 'var(--status-error)' }
-  if (tab.reconnecting) return { key: 'reconnecting', color: 'var(--panel-warning-text)' }
-  if (tab.connected) return { key: 'connected', color: 'var(--status-online)' }
-  return { key: 'offline', color: 'var(--status-offline)' }
 }
 
 // Main component
@@ -344,11 +336,6 @@ export function HostTerminalWindow({ win, authenticated }: { win?: WindowState; 
     }
   }
 
-  const handleReconnect = () => {
-    const act = tabActionsRef.current.get(activeTab.id)
-    void act?.start(activeTab.target)
-  }
-
   const runPreset = async (command: string) => {
     const act = tabActionsRef.current.get(activeTab.id)
     if (!act) return
@@ -476,28 +463,13 @@ export function HostTerminalWindow({ win, authenticated }: { win?: WindowState; 
     })
   }, [activeTabId, tabs.length])
 
-  // Actions: with one terminal a small button holds them (opens on hover or click); with several they
-  // are spelled out in the tab strip. Both share the same shortcut list and SSH form.
-  const [menuOpen, setMenuOpen] = useState(false)
+  // Actions menu state for Shortcuts and SSH popovers in the tab strip
   const menuRef = useRef<HTMLDivElement>(null)
-  const closeTimer = useRef<number | undefined>(undefined)
   const closeMenu = useCallback(() => {
-    window.clearTimeout(closeTimer.current)
-    setMenuOpen(false)
     setShowPresets(false)
     setShowSshModal(false)
   }, [])
-  const openMenu = () => {
-    window.clearTimeout(closeTimer.current)
-    setMenuOpen(true)
-  }
-  // leaving the menu closes it after a moment, except while an address is being typed
-  const leaveMenu = () => {
-    if (showSshModal) return
-    window.clearTimeout(closeTimer.current)
-    closeTimer.current = window.setTimeout(closeMenu, 350)
-  }
-  const popupOpen = menuOpen || showPresets || showSshModal
+  const popupOpen = showPresets || showSshModal
   useEffect(() => {
     if (!popupOpen) return
     const onDown = (e: MouseEvent) => {
@@ -506,13 +478,6 @@ export function HostTerminalWindow({ win, authenticated }: { win?: WindowState; 
     document.addEventListener('mousedown', onDown)
     return () => document.removeEventListener('mousedown', onDown)
   }, [popupOpen, closeMenu])
-  useEffect(() => () => window.clearTimeout(closeTimer.current), [])
-
-  const view = showSshModal ? 'ssh' : showPresets ? 'presets' : 'main'
-  const backToMenu = () => {
-    setShowPresets(false)
-    setShowSshModal(false)
-  }
 
   const presetsBody = (
     <>
@@ -574,66 +539,7 @@ export function HostTerminalWindow({ win, authenticated }: { win?: WindowState; 
     if (e.key === 'Escape') closeMenu()
   }
 
-  // one terminal: the small button and its list
-  const menuActions = (
-    <div className="ht-menu" ref={menuRef} onMouseEnter={openMenu} onMouseLeave={leaveMenu}>
-      <button
-        type="button"
-        className={`ht-menu__trigger${menuOpen ? ' ht-menu__trigger--open' : ''}`}
-        aria-haspopup="menu"
-        aria-expanded={menuOpen}
-        aria-label={t('hostTerminal.actions')}
-        title={t('hostTerminal.actions')}
-        onClick={() => (menuOpen ? closeMenu() : openMenu())}
-      >
-        <MoreVertical size={15} />
-      </button>
-
-      {menuOpen && (
-        <div role="menu" className={`ht-menu__panel${view === 'main' ? ' ht-menu__panel--compact' : ''}`} onKeyDown={onPanelKey}>
-          {view === 'main' && (
-            <>
-              <button type="button" role="menuitem" className="ht-menu__item" onClick={() => { addTab(); closeMenu() }}>
-                <Plus size={14} />
-                <span>{t('hostTerminal.newLocalTerminal')}</span>
-              </button>
-              <button type="button" role="menuitem" className="ht-menu__item" onClick={() => setShowPresets(true)}>
-                <Zap size={14} />
-                <span>{t('hostTerminal.shortcuts')}</span>
-                <ChevronRight size={13} className="ht-menu__chevron" />
-              </button>
-              <button type="button" role="menuitem" className="ht-menu__item" onClick={() => setShowSshModal(true)}>
-                <SquareTerminal size={14} />
-                <span>{t('hostTerminal.connectViaSsh')}</span>
-                <ChevronRight size={13} className="ht-menu__chevron" />
-              </button>
-            </>
-          )}
-          {view === 'presets' && (
-            <>
-              <button type="button" className="ht-menu__back" onClick={backToMenu}>
-                <ChevronLeft size={14} />
-                <span>{t('hostTerminal.commandShortcuts')}</span>
-              </button>
-              {presetsBody}
-            </>
-          )}
-          {view === 'ssh' && (
-            <>
-              <button type="button" className="ht-menu__back" onClick={backToMenu}>
-                <ChevronLeft size={14} />
-                <span>{t('hostTerminal.connectRemote')}</span>
-              </button>
-              {sshBody}
-            </>
-          )}
-        </div>
-      )}
-    </div>
-  )
-
-  // several terminals: the buttons sit in the strip, each list opens under its own button;
-  // Reconnect is on every tab instead
+  // Tab strip actions: new tab, keys toggle, shortcuts, and SSH
   const stripActions = (
     <div className="ht-strip-actions" ref={menuRef}>
       <button
@@ -698,10 +604,9 @@ export function HostTerminalWindow({ win, authenticated }: { win?: WindowState; 
 
   return (
     <div className="ht-root">
-      {/* Tab strip: only with more than one terminal */}
-      {tabs.length > 1 ? (
+      {/* Always-visible tab strip */}
       <div className="ht-tabbar">
-        <div 
+        <div
           className="ht-tabs"
           ref={tabsScrollRef}
           onMouseDown={handleTabsMouseDown}
@@ -763,79 +668,11 @@ export function HostTerminalWindow({ win, authenticated }: { win?: WindowState; 
         </div>
         <div className="ht-tabbar-actions">{stripActions}</div>
       </div>
-      ) : isMobileLayout ? (
-      <div className="ht-tabbar ht-tabbar--single">
-        <div className="ht-tabbar-single__title">
-          <span
-            className={`ht-status-dot${activeTab.reconnecting ? ' ht-status-dot--pulse' : ''}`}
-            style={{ background: statusOf(activeTab).color }}
-          />
-          <span className="truncate">{activeTab.label}</span>
-        </div>
-        <div className="ht-tabbar-actions">
-          <button
-            type="button"
-            className={`ht-action-btn ht-action-btn--icon${showKeyBar ? ' ht-action-btn--active' : ''}`}
-            onClick={() => setShowKeyBar((v) => !v)}
-            title={showKeyBar ? t('terminal.hideKeys') : t('terminal.showKeys')}
-            aria-label={showKeyBar ? t('terminal.hideKeys') : t('terminal.showKeys')}
-          >
-            <Keyboard size={14} />
-          </button>
-          <button
-            type="button"
-            className="ht-action-btn ht-action-btn--icon"
-            disabled={activeTab.reconnecting}
-            onClick={handleReconnect}
-            title={activeTab.reconnecting ? t('hostTerminal.reconnecting') : t('hostTerminal.reconnect')}
-            aria-label={t('hostTerminal.reconnect')}
-          >
-            <RefreshCcw size={14} className={activeTab.reconnecting ? 'animate-spin' : ''} />
-          </button>
-          {menuActions}
-        </div>
-      </div>
-      ) : null}
 
       {/* ── Terminal and, when asked for, the shortcut manager beside it ─ */}
       <div className="ht-body">
         <div className="ht-panes">
           {zoomHint ? <div className="ht-zoom-hint" role="status">{zoomHint}</div> : null}
-          {tabs.length === 1 && !isMobileLayout ? (
-            // status | reconnect | actions; it stays on screen while the terminal is not connected
-            <div className={`ht-floating-actions${activeTab.connected ? '' : ' ht-floating-actions--alert'}`}>
-              <div className="ht-floating-group">
-                <span
-                  className="ht-status"
-                  role="status"
-                  aria-label={t(`hostTerminal.status.${statusOf(activeTab).key}`)}
-                  title={t(`hostTerminal.status.${statusOf(activeTab).key}`)}
-                >
-                  <span className={`ht-status-dot${activeTab.reconnecting ? ' ht-status-dot--pulse' : ''}`} style={{ background: statusOf(activeTab).color }} />
-                </span>
-                <button
-                  type="button"
-                  className={`ht-action-btn ht-action-btn--icon${showKeyBar ? ' ht-action-btn--active' : ''}`}
-                  onClick={() => setShowKeyBar((v) => !v)}
-                  title={showKeyBar ? t('terminal.hideKeys') : t('terminal.showKeys')}
-                  aria-label={showKeyBar ? t('terminal.hideKeys') : t('terminal.showKeys')}
-                >
-                  <Keyboard size={14} />
-                </button>
-                <button
-                  type="button"
-                  className="ht-action-btn ht-action-btn--icon"
-                  disabled={activeTab.reconnecting}
-                  onClick={handleReconnect}
-                  title={activeTab.reconnecting ? t('hostTerminal.reconnecting') : t('hostTerminal.reconnect')}
-                  aria-label={t('hostTerminal.reconnect')}
-                >
-                  <RefreshCcw size={14} className={activeTab.reconnecting ? 'animate-spin' : ''} />
-                </button>
-                {menuActions}
-              </div>
-            </div>
-          ) : null}
           {tabs.map((tab) => (
             <TerminalTabPane
               key={tab.id}

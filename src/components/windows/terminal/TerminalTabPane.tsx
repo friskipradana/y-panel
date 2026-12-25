@@ -1,7 +1,9 @@
 import { useEffect, useRef } from 'react'
 import { Terminal } from 'xterm'
 import { FitAddon } from '@xterm/addon-fit'
+import { WebglAddon } from 'xterm-addon-webgl'
 import { copyTextToClipboard } from '@/api/agent'
+import { useIsMobileLayout } from '@/hooks/useIsMobileLayout'
 import { usePinchZoom } from '@/hooks/usePinchZoom'
 import { useTerminalSession } from '@/hooks/useTerminalSession'
 import { useThemeStore } from '@/store/themeStore'
@@ -89,8 +91,12 @@ export function TerminalTabPane({
 
   const viewportRef = useRef<HTMLDivElement | null>(null)
   const themeMode = useThemeStore((s) => s.mode)
+  const isMobileLayout = useIsMobileLayout()
   const xtermRef = useRef<Terminal | null>(null)
   const fitRef = useRef<FitAddon | null>(null)
+  const pendingOutputRef = useRef<string[]>([])
+  const outputRafRef = useRef<number | null>(null)
+  const firstFontSyncRef = useRef(true)
 
   const zoomRef = useRef(onZoom)
   zoomRef.current = onZoom
@@ -153,13 +159,28 @@ export function TerminalTabPane({
       lineHeight: 1.22,
       convertEol: true,
       scrollback: 5000,
-      allowTransparency: true,
+      allowTransparency: false,
       theme: createXtermTheme(),
     })
     const fit = new FitAddon()
     fitRef.current = fit
     xterm.loadAddon(fit)
     xterm.open(host)
+    // Use GPU-accelerated WebGL on desktop only; keep DOM rows on mobile for native OS text selection
+    let webglAddon: WebglAddon | null = null
+    if (!isMobileLayout) {
+      try {
+        const addon = new WebglAddon()
+        addon.onContextLoss(() => {
+          addon.dispose()
+          if (webglAddon === addon) webglAddon = null
+        })
+        xterm.loadAddon(addon)
+        webglAddon = addon
+      } catch {
+        webglAddon = null
+      }
+    }
     xtermRef.current = xterm
 
     xterm.attachCustomKeyEventHandler((event) => {
@@ -204,18 +225,29 @@ export function TerminalTabPane({
       zoomRef.current(wheelAcc < 0 ? 1 : -1)
       wheelAcc = 0
     }
+    let resizeRaf: number | null = null
+    const scheduleSyncSize = () => {
+      if (resizeRaf !== null) cancelAnimationFrame(resizeRaf)
+      resizeRaf = requestAnimationFrame(() => {
+        resizeRaf = null
+        syncSize()
+      })
+    }
     host.addEventListener('wheel', onWheel, { passive: false })
-    const ro = new ResizeObserver(() => requestAnimationFrame(syncSize))
+    const ro = new ResizeObserver(scheduleSyncSize)
     ro.observe(host)
-    window.addEventListener('resize', syncSize)
+    window.addEventListener('resize', scheduleSyncSize)
     const d = xterm.onData((v) => void sendInput(v))
-    requestAnimationFrame(() => { syncSize(); xterm.focus() })
+    const initRaf = requestAnimationFrame(() => { syncSize(); xterm.focus() })
     return () => {
+      cancelAnimationFrame(initRaf)
+      if (resizeRaf !== null) cancelAnimationFrame(resizeRaf)
       ro.disconnect()
       host.removeEventListener('wheel', onWheel)
-      window.removeEventListener('resize', syncSize)
+      window.removeEventListener('resize', scheduleSyncSize)
       d.dispose()
       setOutputListener(null)
+      webglAddon?.dispose()
       fitRef.current = null
       xterm.dispose()
       xtermRef.current = null
@@ -223,36 +255,61 @@ export function TerminalTabPane({
   }, []) // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => {
-    setOutputListener((chunk) => xtermRef.current?.write(chunk))
-    return () => setOutputListener(null)
+    const flushOutput = () => {
+      outputRafRef.current = null
+      if (pendingOutputRef.current.length === 0) return
+      const batch = pendingOutputRef.current.join('')
+      pendingOutputRef.current = []
+      xtermRef.current?.write(batch)
+    }
+    setOutputListener((chunk) => {
+      pendingOutputRef.current.push(chunk)
+      if (outputRafRef.current === null) {
+        outputRafRef.current = requestAnimationFrame(flushOutput)
+      }
+    })
+    return () => {
+      if (outputRafRef.current !== null) {
+        cancelAnimationFrame(outputRafRef.current)
+        outputRafRef.current = null
+      }
+      pendingOutputRef.current = []
+      setOutputListener(null)
+    }
   }, [setOutputListener])
 
   useEffect(() => {
     if (!connected || !active) return
-    let count = 0
-    const interval = setInterval(() => {
-      count++
+    const raf = requestAnimationFrame(() => {
       fitRef.current?.fit()
       const x = xtermRef.current
       if (x) {
         updateTerminalSize(x.cols, x.rows)
-        if (count === 1) x.focus()
+        x.focus()
       }
-      if (count > 12) clearInterval(interval)
-    }, 250)
+    })
 
+    let cancelled = false
     void document.fonts.ready.then(() => {
+      if (cancelled) return
       fitRef.current?.fit()
       const x = xtermRef.current
       if (x) updateTerminalSize(x.cols, x.rows)
     })
 
-    return () => clearInterval(interval)
+    return () => {
+      cancelled = true
+      cancelAnimationFrame(raf)
+    }
   }, [connected, active, updateTerminalSize])
 
   useEffect(() => {
     const x = xtermRef.current
     if (!x) return
+    if (firstFontSyncRef.current) {
+      firstFontSyncRef.current = false
+      return
+    }
     x.options.fontFamily = 'serif'
     requestAnimationFrame(() => {
       x.options.fontFamily = fontFamily

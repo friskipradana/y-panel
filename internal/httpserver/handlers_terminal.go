@@ -98,7 +98,7 @@ func (s *Server) handleTerminalSessionStart(w http.ResponseWriter, r *http.Reque
 }
 
 const (
-	terminalWriteWait  = 3 * time.Second
+	terminalWriteWait  = 10 * time.Second
 	terminalPongWait   = 75 * time.Second
 	terminalPingPeriod = 25 * time.Second
 	terminalReadLimit  = 64 * 1024
@@ -139,8 +139,8 @@ func (s *Server) handleTerminalSessionWebSocket(w http.ResponseWriter, r *http.R
 	}
 
 	writer := terminal.NewStreamWriter(
-		128,
-		1024*1024,
+		512,
+		4*1024*1024,
 		func(chunk string) error {
 			return writeJSON(terminalSocketMessage{Type: "output", Data: chunk, Session: id})
 		},

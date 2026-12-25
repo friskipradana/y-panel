@@ -8,9 +8,13 @@ export type TerminalSocketMessage = {
   rows?: number
 }
 
-export const HEARTBEAT_MS = 20_000
-export const WATCHDOG_MS = 10_000
-export const STALE_AFTER_MS = 90_000
+export const HEARTBEAT_MS = 15_000
+export const WATCHDOG_MS = 2_000
+export const STALE_AFTER_MS = 45_000
+// typed input normally echoes within milliseconds; silence this long triggers a liveness probe
+export const INPUT_SILENCE_MS = 3_000
+// a probe ping left unanswered this long means the socket is half-open
+export const PROBE_TIMEOUT_MS = 4_000
 export const RECONNECT_BASE_MS = 800
 export const RECONNECT_MAX_MS = 8_000
 export const RECONNECT_MAX_ATTEMPTS = 12

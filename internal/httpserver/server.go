@@ -174,8 +174,8 @@ func New(cfg config.Config) *Server {
 		fileRootAccess:               make(map[string]time.Time),
 	}
 	s.terminalUpgrader = websocket.Upgrader{
-		ReadBufferSize:  4096,
-		WriteBufferSize: 4096,
+		ReadBufferSize:  16384,
+		WriteBufferSize: 32768,
 		CheckOrigin:     s.isWebSocketOriginAllowed,
 	}
 	s.authedFrontend = s.requireHTMLAuthV2(s.seoFrontend(s.frontendFS, cfg.FrontendDir))
