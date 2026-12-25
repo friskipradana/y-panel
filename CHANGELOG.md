@@ -2,6 +2,15 @@
 
 Semua perubahan penting pada Reneo dicatat di berkas ini.
 
+## [1.93.12] - 2026-12-25
+
+Optimize terminal performance and connection reliability.
+
+### Peningkatan
+- **terminal:** Optimize terminal performance and connection reliability ([`b309be2`](https://github.com/friskipradana/y-panel/commit/b309be2))
+
+**Semua perubahan**: https://github.com/friskipradana/y-panel/compare/v1.93.11...v1.93.12
+
 ## [1.93.11] - 2026-12-24
 
 Improve WAHA dashboard domain management.
