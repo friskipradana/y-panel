@@ -69,6 +69,8 @@ type StartRequest struct {
 	// quota of the account: 0 = unlimited (the superadmin)
 	CPULimitPct   int
 	MemoryLimitMB int
+	// ExtraEnv carries additional KEY=VALUE pairs (e.g. matched project env vars) for local shells.
+	ExtraEnv []string
 }
 
 type StartResult struct {
@@ -189,6 +191,9 @@ func (m *Manager) Start(req StartRequest) (*StartResult, error) {
 	}
 	// nothing is inherited from the agent: its environment holds the session secret and the database DSN
 	cmd.Env = osuser.BaseEnv("TERM=xterm-256color", "COLORTERM=truecolor")
+	if !remote && len(req.ExtraEnv) > 0 {
+		cmd.Env = append(cmd.Env, filterExtraEnv(req.ExtraEnv)...)
+	}
 	cmd.Dir = cwd
 	// the shell lives in a systemd slice that carries the account's CPU and memory quota
 	if slice := osuser.SliceFor(osUsername, osuser.Limits{CPUPercent: req.CPULimitPct, MemoryMB: req.MemoryLimitMB}); slice != "" {
@@ -533,6 +538,29 @@ func (m *Manager) ListOwned(ownerID int64) []SessionInfo {
 		}
 	}
 	return result
+}
+
+var blockedTerminalEnvKeys = map[string]bool{
+	"PATH": true, "HOME": true, "USER": true, "LOGNAME": true, "SHELL": true, "PWD": true,
+	"IFS": true, "BASH_ENV": true, "ENV": true, "TMPDIR": true,
+}
+
+func filterExtraEnv(entries []string) []string {
+	out := make([]string, 0, len(entries))
+	for _, entry := range entries {
+		key, val, ok := strings.Cut(entry, "=")
+		if !ok || key == "" {
+			continue
+		}
+		if strings.ContainsRune(key, 0) || strings.ContainsRune(val, 0) {
+			continue
+		}
+		if blockedTerminalEnvKeys[key] || strings.HasPrefix(key, "LD_") || strings.HasPrefix(key, "DYLD_") {
+			continue
+		}
+		out = append(out, key+"="+val)
+	}
+	return out
 }
 
 func randomID(size int) (string, error) {

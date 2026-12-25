@@ -188,6 +188,11 @@ func (m *Manager) projectEnv(p *database.Project) ([]string, error) {
 	return EnvPairs(env), nil
 }
 
+// ProjectEnv returns the decrypted KEY=VALUE pairs configured for a project.
+func (m *Manager) ProjectEnv(p *database.Project) ([]string, error) {
+	return m.projectEnv(p)
+}
+
 // Start launches a project process based on its type and working directory, and keeps it
 // running: a project that dies on its own is started again. It returns once the process
 // has been created; StartAndWait also waits for the project to accept connections.

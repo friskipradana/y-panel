@@ -107,3 +107,26 @@ func TestListOwned(t *testing.T) {
 		t.Fatalf("expected 1 session for owner 20, got %d", len(owned20))
 	}
 }
+
+func TestFilterExtraEnv(t *testing.T) {
+	in := []string{
+		"PORT=10004",
+		"ADMIN_USERNAME=admin",
+		"ADMIN_PASSWORD=secret",
+		"PATH=/evil",
+		"HOME=/evil",
+		"LD_PRELOAD=/evil.so",
+		"DYLD_INSERT_LIBRARIES=/evil.dylib",
+		"BAD=val\x00ue",
+		"NO_EQUALS",
+	}
+	got := filterExtraEnv(in)
+	want := []string{
+		"PORT=10004",
+		"ADMIN_USERNAME=admin",
+		"ADMIN_PASSWORD=secret",
+	}
+	if strings.Join(got, "\n") != strings.Join(want, "\n") {
+		t.Fatalf("filterExtraEnv got %v, want %v", got, want)
+	}
+}

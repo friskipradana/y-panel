@@ -3231,6 +3231,7 @@ export const en: Record<string, string> = {
   'projects.openedFromIncident': 'opened from incident',
   'projects.refreshReconcile': 'Refresh Reconcile',
   'projects.openFiles': 'Open Files',
+  'projects.openTerminal': 'Open Terminal',
   'projects.openLogs': 'Open Logs',
   'projects.copyInspectCmd': 'Copy Inspect Cmd',
   'projects.copyPath': 'Copy Path',

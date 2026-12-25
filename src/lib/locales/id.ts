@@ -3231,6 +3231,7 @@ export const id: Record<string, string> = {
   'projects.openedFromIncident': 'dibuka dari incident',
   'projects.refreshReconcile': "Muat Ulang Reconcile",
   'projects.openFiles': 'Buka File',
+  'projects.openTerminal': 'Buka Terminal',
   'projects.openLogs': 'Buka Log',
   'projects.copyInspectCmd': 'Salin Inspect Cmd',
   'projects.copyPath': 'Salin Path',

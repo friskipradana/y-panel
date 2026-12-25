@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"log"
 	"net/http"
+	"path/filepath"
 	"strconv"
 	"strings"
 	"sync"
@@ -14,6 +15,8 @@ import (
 	"github.com/gorilla/websocket"
 
 	"github.com/friskipradana/panel-desktop-ui/internal/auth"
+	"github.com/friskipradana/panel-desktop-ui/internal/database"
+	"github.com/friskipradana/panel-desktop-ui/internal/projects"
 	"github.com/friskipradana/panel-desktop-ui/internal/system"
 	"github.com/friskipradana/panel-desktop-ui/internal/terminal"
 )
@@ -71,6 +74,9 @@ func (s *Server) handleTerminalSessionStart(w http.ResponseWriter, r *http.Reque
 		Target:        target,
 		Cwd:           cwd,
 	}
+	if !isRemote && cwd != "" {
+		startReq.ExtraEnv = s.projectEnvForCwd(currentUser, cwd)
+	}
 	if !auth.IsSuperAdmin(currentUser.Role) {
 		if quota, qerr := s.database.GetUserQuota(currentUser.ID); qerr == nil && quota != nil {
 			startReq.CPULimitPct, startReq.MemoryLimitMB = quota.CPULimitPct, quota.MemoryLimitMB
@@ -95,6 +101,62 @@ func (s *Server) handleTerminalSessionStart(w http.ResponseWriter, r *http.Reque
 	log.Printf("[terminal] session started id=%s user=%q remote=%s", startResult.SessionID, username, remoteAddr(r))
 	s.auditSensitiveAction(r, currentUser, "terminal.start", "success", map[string]any{"sessionId": startResult.SessionID, "mode": startResult.Mode, "target": startResult.Target, "cwd": startResult.Cwd, "osUsername": startResult.OSUsername})
 	s.writeJSON(w, http.StatusOK, jsonResponse{"sessionId": startResult.SessionID})
+}
+
+func (s *Server) projectEnvForCwd(user *database.User, cwd string) []string {
+	if user == nil || strings.TrimSpace(cwd) == "" || s.database == nil || s.projectManager == nil {
+		return nil
+	}
+	cleanCwd, err := projects.RealPath(cwd)
+	if err != nil {
+		cleanCwd = filepath.Clean(cwd)
+	}
+
+	var list []database.Project
+	if auth.IsSuperAdmin(user.Role) {
+		list, _, err = s.database.ListProjectsFiltered(0, true, "", 500, 0)
+	} else {
+		list, err = s.database.ListProjects(user.ID)
+	}
+	if err != nil || len(list) == 0 {
+		return nil
+	}
+
+	var matched *database.Project
+	bestLen := -1
+	sep := string(filepath.Separator)
+	for i := range list {
+		wd := strings.TrimSpace(list[i].WorkingDir)
+		if wd == "" {
+			continue
+		}
+		cleanWd, rerr := projects.RealPath(wd)
+		if rerr != nil {
+			cleanWd = filepath.Clean(wd)
+		}
+		if cleanCwd == cleanWd || strings.HasPrefix(cleanCwd, cleanWd+sep) {
+			if len(cleanWd) > bestLen {
+				bestLen = len(cleanWd)
+				matched = &list[i]
+			}
+		}
+	}
+	if matched == nil {
+		return nil
+	}
+
+	envPairs, err := s.projectManager.ProjectEnv(matched)
+	if err != nil {
+		log.Printf("[terminal] skip project env project=%d err=%v", matched.ID, err)
+		return nil
+	}
+	if matched.AssignedPort > 0 {
+		out := make([]string, 0, len(envPairs)+1)
+		out = append(out, fmt.Sprintf("PORT=%d", matched.AssignedPort))
+		out = append(out, envPairs...)
+		return out
+	}
+	return envPairs
 }
 
 const (

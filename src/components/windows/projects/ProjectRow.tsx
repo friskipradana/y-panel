@@ -18,6 +18,7 @@ interface ProjectRowProps {
   onLogs: () => void
   onRebuild: () => void
   onFiles: () => void
+  onTerminal: () => void
   onEdit: () => void
   onDelete: () => void
   /** A start, stop or upload of this project is under way */
@@ -26,7 +27,7 @@ interface ProjectRowProps {
 }
 
 // One project, in the same row as a container: icon and name, state, port, and its actions
-export function ProjectRow({ project: p, index, highlighted, onStart, onStop, onTunnel, onWebhook, onDeployK8s, onUpload, onLogs, onRebuild, onFiles, onEdit, onDelete, busy, deleting }: ProjectRowProps) {
+export function ProjectRow({ project: p, index, highlighted, onStart, onStop, onTunnel, onWebhook, onDeployK8s, onUpload, onLogs, onRebuild, onFiles, onTerminal, onEdit, onDelete, busy, deleting }: ProjectRowProps) {
   const { t } = useI18n()
   const state = projectState(p)
   const drift = p.runtime?.drift ? (p.runtime.driftReason ? p.runtime.driftReason.split('_').join(' ') : t('projects.runtimeMismatch')) : ''
@@ -38,6 +39,12 @@ export function ProjectRow({ project: p, index, highlighted, onStart, onStop, on
       label: t('projects.openFiles'),
       disabled: !p.workingDir,
       onSelect: onFiles,
+    },
+    {
+      key: 'terminal',
+      label: t('projects.openTerminal'),
+      disabled: !p.workingDir,
+      onSelect: onTerminal,
     },
     ...(p.projectType === 'static'
       ? [{

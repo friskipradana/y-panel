@@ -231,6 +231,14 @@ export function useProjectsWindow({ win }: ProjectsWindowProps) {
     openWindow('file-manager', { currentPath: project.workingDir, openPath: project.workingDir, openRequest: Date.now() })
   }
 
+  const openProjectTerminal = (project: Project) => {
+    if (!project.workingDir) {
+      toast.error(t('projects.workingDirUnavailableTitle'), { description: t('projects.openFilesUnavailable') })
+      return
+    }
+    openWindow('host-terminal', { cwd: project.workingDir, cwdRequest: Date.now() })
+  }
+
   const openHighlightedProjectFiles = async () => {
     if (highlightedProject) openProjectFiles(highlightedProject)
   }
@@ -361,6 +369,7 @@ export function useProjectsWindow({ win }: ProjectsWindowProps) {
     uploadStaticMut,
     highlightedProject,
     openProjectFiles,
+    openProjectTerminal,
     openHighlightedProjectFiles,
     copyHighlightedProjectPath,
     openHighlightedProjectLogs,

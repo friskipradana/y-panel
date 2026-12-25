@@ -44,6 +44,7 @@ export function ProjectsBody({ pw }: { pw: ProjectsWindowState }) {
     uploadStaticMut,
     highlightedProject,
     openProjectFiles,
+    openProjectTerminal,
     openHighlightedProjectFiles,
     copyHighlightedProjectPath,
     openHighlightedProjectLogs,
@@ -86,6 +87,9 @@ export function ProjectsBody({ pw }: { pw: ProjectsWindowState }) {
               </Button>
               <Button size="sm" variant="ghost" disabled={!highlightedProject.workingDir} onClick={() => void openHighlightedProjectFiles()}>
                 {t('projects.openFiles')}
+              </Button>
+              <Button size="sm" variant="ghost" disabled={!highlightedProject.workingDir} onClick={() => openProjectTerminal(highlightedProject)}>
+                {t('projects.openTerminal')}
               </Button>
               <Button size="sm" variant="ghost" onClick={() => openHighlightedProjectLogs()}>
                 {t('projects.openLogs')}
@@ -207,6 +211,12 @@ export function ProjectsBody({ pw }: { pw: ProjectsWindowState }) {
                               label: t('projects.openFiles'),
                               disabled: !p.workingDir,
                               onSelect: () => openProjectFiles(p),
+                            },
+                            {
+                              key: 'terminal',
+                              label: t('projects.openTerminal'),
+                              disabled: !p.workingDir,
+                              onSelect: () => openProjectTerminal(p),
                             },
                             ...(p.projectType === 'static'
                               ? [
@@ -340,6 +350,7 @@ export function ProjectsBody({ pw }: { pw: ProjectsWindowState }) {
                 if (confirmed) rebuildMut.mutate(p.id)
               }}
               onFiles={() => openProjectFiles(p)}
+              onTerminal={() => openProjectTerminal(p)}
               onEdit={() => openEditProject(p)}
               onDelete={async () => {
                 const confirmed = await alertLib.confirm(
