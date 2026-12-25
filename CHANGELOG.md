@@ -2,6 +2,15 @@
 
 Semua perubahan penting pada Reneo dicatat di berkas ini.
 
+## [1.93.14] - 2026-12-25
+
+Implement sqlite viewer window.
+
+### Fitur baru
+- **ui:** Implement sqlite viewer window ([`0f054b2`](https://github.com/friskipradana/y-panel/commit/0f054b2))
+
+**Semua perubahan**: https://github.com/friskipradana/y-panel/compare/v1.93.13...v1.93.14
+
 ## [1.93.13] - 2026-12-25
 
 Add ability to open terminal from project rows.
