@@ -1,7 +1,7 @@
 import { Folder } from 'lucide-react'
 import { ListState, ListTable } from '@/components/ui/ListTable'
 import { Checkbox } from '@/components/ui/Checkbox'
-import { formatSize, formatDate } from './fileManagerConfig'
+import { formatSize, formatDate, isSqliteFile } from './fileManagerConfig'
 import { FileRow } from './FileRow'
 import type { FileManagerState } from './useFileManager'
 
@@ -17,6 +17,7 @@ export function FileList({ fm }: { fm: FileManagerState }) {
     setDragOverPath,
     setCurrentPath,
     handleEdit,
+    handleOpenSqlite,
     moveItems,
     fileColumn,
     narrowed,
@@ -156,6 +157,8 @@ export function FileList({ fm }: { fm: FileManagerState }) {
           onDoubleClick={(it) => {
             if (it.isDir) {
               setCurrentPath(it.path)
+            } else if (isSqliteFile(it)) {
+              handleOpenSqlite(it)
             } else {
               handleEdit(it)
             }

@@ -21,6 +21,12 @@ export interface DirResponse {
   facets?: Record<string, Record<string, number>>
 }
 
+export const SQLITE_EXT = /\.(db|sqlite|sqlite3)$/i
+
+export function isSqliteFile(item: Pick<FileNode, 'name' | 'isDir'>) {
+  return !item.isDir && SQLITE_EXT.test(item.name)
+}
+
 export const formatSize = (size: number) => {
   if (size < 1024) return size + ' B'
   const i = Math.floor(Math.log(size) / Math.log(1024))
@@ -104,6 +110,7 @@ export function computeSafeMenuStyles(
     if (!menu.item) return 100
     let count = 0
     if (!menu.item.isDir) count += 1
+    if (isSqliteFile(menu.item)) count += 1
     count += 2
     if (hasClipboard) count += 1
     count += 3

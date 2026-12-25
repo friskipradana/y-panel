@@ -197,6 +197,11 @@ export function useFileManager({ win, authenticated }: { win: WindowState; authe
     openWindow('file-editor')
   }
 
+  const handleOpenSqlite = (item: FileNode) => {
+    setMenu(null)
+    openWindow('sqlite-viewer', { path: item.path, name: item.name, openRequest: Date.now() })
+  }
+
   const handleDownload = (item: FileNode) => {
     setMenu(null)
     downloadFileNode(item)
@@ -388,7 +393,7 @@ export function useFileManager({ win, authenticated }: { win: WindowState; authe
     showRootAccessModal, setShowRootAccessModal, rootPassword, setRootPassword, rootAccessLoading, activeTab, menu,
     setMenu, containerRef, clipboard, selectedPaths, setSelectedPaths, modal, setModal, dragOverPath, setDragOverPath,
     ...tabDrag, loadDirectory, setCurrentPath, setInputPath, setSearchText, fileColumn, narrowed, openNewTab, closeTab,
-    handleEdit, handleDownload, copyPath, openModal, submitRootAccess, openTerminalHere, handleRootAccessButton,
+    handleEdit, handleOpenSqlite, handleDownload, copyPath, openModal, submitRootAccess, openTerminalHere, handleRootAccessButton,
     moveItems, setClipboardItem, setClipboardBulk, handleBulkDelete, handlePasteClipboard, modalInput, setModalInput,
     modalPathInput, setModalPathInput, chmodMode, setChmodMode, chmodRecursive, setChmodRecursive, modalLoading,
     executeModal, joinPath, getSafeMenuStyles,

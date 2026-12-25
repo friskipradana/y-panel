@@ -1,6 +1,6 @@
 import { memo } from 'react'
-import { EllipsisVertical, File as FileIcon, Folder } from 'lucide-react'
-import { fileKind, type FileNode } from './fileManagerConfig'
+import { Database, EllipsisVertical, File as FileIcon, Folder } from 'lucide-react'
+import { fileKind, isSqliteFile, type FileNode } from './fileManagerConfig'
 import { ListRowIcon } from '@/components/ui/ListTable'
 import { Checkbox } from '@/components/ui/Checkbox'
 import { useIsMobileLayout } from '@/hooks/useIsMobileLayout'
@@ -48,7 +48,15 @@ export const FileRow = memo(({ item, isSelected, onToggleSelect, dragOverPath, o
         <Checkbox aria-label={item.name} checked={isSelected} onChange={(checked) => onToggleSelect(item.path, checked)} onClick={(e) => e.stopPropagation()} />
       </div>
       <div className="docker-row__app">
-        <ListRowIcon>{item.isDir ? <Folder className="h-3.5 w-3.5" /> : <FileIcon className="h-3.5 w-3.5" />}</ListRowIcon>
+        <ListRowIcon>
+          {item.isDir ? (
+            <Folder className="h-3.5 w-3.5" />
+          ) : isSqliteFile(item) ? (
+            <Database className="h-3.5 w-3.5" />
+          ) : (
+            <FileIcon className="h-3.5 w-3.5" />
+          )}
+        </ListRowIcon>
         <div className="docker-row__text">
           <span className="docker-app-name" title={item.name}>{item.name}</span>
           <span className="docker-row__meta">{summary}</span>

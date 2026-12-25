@@ -16,6 +16,7 @@ export const DEFAULTS: Record<
   projects: { title: 'Projects', width: 1040, height: 528, singleton: true },
   users: { title: 'User Management', width: 1040, height: 528, singleton: true },
   'file-editor': { title: 'Code Editor', width: 1040, height: 528, singleton: true },
+  'sqlite-viewer': { title: 'SQLite Viewer', width: 1020, height: 600, singleton: true },
   'app-catalog': { title: 'App Catalog', width: 1040, height: 560, singleton: true },
   'installed-app': { title: 'Installed App', width: 1040, height: 620, singleton: false },
   'app-licenses': { title: 'Kelola Lisensi Aplikasi', width: 980, height: 580, singleton: true },

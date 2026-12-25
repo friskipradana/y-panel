@@ -1,6 +1,7 @@
-import { Archive, ClipboardCopy, ClipboardPaste, Copy, Download, FilePlus, FolderPlus, Key, PackageOpen, Pencil, Scissors, SquarePen, Trash2 } from 'lucide-react'
+import { Archive, ClipboardCopy, ClipboardPaste, Copy, Database, Download, FilePlus, FolderPlus, Key, PackageOpen, Pencil, Scissors, SquarePen, Trash2 } from 'lucide-react'
 import type { ReactNode } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
+import { isSqliteFile } from './fileManagerConfig'
 import type { FileManagerState } from './useFileManager'
 
 function MenuItem({ icon, label, onClick, danger = false }: { icon: ReactNode; label: string; onClick: () => void; danger?: boolean }) {
@@ -17,7 +18,7 @@ const ICON = { size: 14, strokeWidth: 1.75 }
 
 // The menu of a right click: on a file or folder, or on the empty space of the open folder
 export function FileContextMenu({ fm }: { fm: FileManagerState }) {
-  const { t, menu, clipboard, handleEdit, handleDownload, copyPath, openModal, setClipboardItem, handlePasteClipboard, getSafeMenuStyles } = fm
+  const { t, menu, clipboard, handleEdit, handleOpenSqlite, handleDownload, copyPath, openModal, setClipboardItem, handlePasteClipboard, getSafeMenuStyles } = fm
   const item = menu?.item
   const position = getSafeMenuStyles()
 
@@ -45,6 +46,7 @@ export function FileContextMenu({ fm }: { fm: FileManagerState }) {
             </div>
           ) : (
             <div className="file-menu__group">
+              {item && isSqliteFile(item) ? <MenuItem icon={<Database {...ICON} />} label={t('fileManager.openSqliteViewer')} onClick={() => handleOpenSqlite(item)} /> : null}
               {!item.isDir ? <MenuItem icon={<SquarePen {...ICON} />} label={t('fileManager.openEditor')} onClick={() => handleEdit(item)} /> : null}
               {!item.isDir ? <MenuItem icon={<Download {...ICON} />} label={t('common.download')} onClick={() => handleDownload(item)} /> : null}
               <MenuItem icon={<ClipboardCopy {...ICON} />} label={t('fileManager.copyPathAction')} onClick={() => copyPath(item.path)} />

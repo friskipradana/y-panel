@@ -2,7 +2,7 @@
 export type WindowKind =
   | 'apps' | 'terminal' | 'host-terminal' | 'system' | 'system-logs'
   | 'docs' | 'changelog' | 'settings' | 'database' | 'trash'
-  | 'file-manager' | 'file-editor' | 'users' | 'projects' | 'tunnels'
+  | 'file-manager' | 'file-editor' | 'sqlite-viewer' | 'users' | 'projects' | 'tunnels'
   | 'profile' | 'widgets' | 'speedtest' | 'hosting' | 'firewall' | 'email' | 'kvm'
   | 'app-catalog' | 'installed-app' | 'app-licenses' | 'kubernetes' | 'backups' | 'uptime' | 'services' | 'dev-desk' | 'page-studio'
 

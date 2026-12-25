@@ -16,6 +16,7 @@ const DocsWindow = lazyDefault(() => import('@/components/windows/DocsWindow'))
 const HostingWindow = lazyNamed(() => import('@/components/windows/HostingWindow'), 'HostingWindow')
 const FileManagerWindow = lazyNamed(() => import('@/components/windows/FileManagerWindow'), 'FileManagerWindow')
 const FileEditorWindow = lazyNamed(() => import('@/components/windows/FileEditorWindow'), 'FileEditorWindow')
+const SqliteViewerWindow = lazyNamed(() => import('@/components/windows/SqliteViewerWindow'), 'SqliteViewerWindow')
 const UsersWindow = lazyDefault(() => import('@/components/windows/UsersWindow'))
 const ProjectsWindow = lazyDefault(() => import('@/components/windows/ProjectsWindow'))
 const TunnelsWindow = lazyDefault(() => import('@/components/windows/TunnelsWindow'))
@@ -103,6 +104,7 @@ export const WINDOW_CONTENT: Partial<Record<WindowKind, (win: WindowState, authe
   database: (_win, auth) => <DatabaseWindow authenticated={auth} />,
   'file-manager': (win, auth) => <FileManagerWindow win={win} authenticated={auth} />,
   'file-editor': (_win, auth) => <FileEditorWindow authenticated={auth} />,
+  'sqlite-viewer': (win, auth) => <SqliteViewerWindow win={win} authenticated={auth} />,
   trash: () => <TrashPlaceholder />,
   users: (win) => <UsersWindow win={win} />,
   projects: (win) => <ProjectsWindow win={win} />,

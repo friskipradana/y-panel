@@ -252,6 +252,7 @@ const PANEL_ICON_MAP: Record<string, string> = {
   database: '/icons/panel/database.svg?v=1',
   'file-manager': '/icons/panel/file-manager.svg?v=1',
   'file-editor': '/icons/panel/file-editor.svg?v=1',
+  'sqlite-viewer': '/icons/panel/database.svg?v=1',
   projects: '/icons/panel/projects.svg?v=1',
   tunnels: '/icons/panel/tunnels.svg?v=1',
   system: '/icons/panel/system.svg?v=1',
