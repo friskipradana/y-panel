@@ -2,6 +2,15 @@
 
 Semua perubahan penting pada Reneo dicatat di berkas ini.
 
+## [1.93.13] - 2026-12-25
+
+Add ability to open terminal from project rows.
+
+### Fitur baru
+- **projects:** Add ability to open terminal from project rows ([`041e4b2`](https://github.com/friskipradana/y-panel/commit/041e4b2))
+
+**Semua perubahan**: https://github.com/friskipradana/y-panel/compare/v1.93.12...v1.93.13
+
 ## [1.93.12] - 2026-12-25
 
 Optimize terminal performance and connection reliability.
