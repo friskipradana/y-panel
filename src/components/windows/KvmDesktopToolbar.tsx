@@ -1,4 +1,4 @@
-import { ExternalLink, Maximize2, Minimize2, Power, RefreshCw, Scale } from 'lucide-react'
+import { Clipboard, ExternalLink, Maximize2, Minimize2, Power, RefreshCw, Scale } from 'lucide-react'
 import { toast } from 'sonner'
 import type { KvmQualityMode } from '@/api/kvm'
 import { Button } from '@/components/ui/Button'
@@ -17,6 +17,7 @@ interface KvmDesktopToolbarProps {
   resolutionOptions: Array<{ value: string; label: string }>
   resolvingResolution: boolean
   scaleToFit: boolean
+  clipboardOpen: boolean
   hasWindow: boolean
   isFullscreen: boolean
   t: (key: string) => string
@@ -25,6 +26,7 @@ interface KvmDesktopToolbarProps {
   onSendCad: () => void
   onSendSuper: () => void
   onToggleScale: () => void
+  onToggleClipboard: () => void
   onDisconnect: () => void
   onReconnect: () => void
   onToggleFullscreen: () => void
@@ -41,6 +43,7 @@ export function KvmDesktopToolbar({
   resolutionOptions,
   resolvingResolution,
   scaleToFit,
+  clipboardOpen,
   hasWindow,
   isFullscreen,
   t,
@@ -49,6 +52,7 @@ export function KvmDesktopToolbar({
   onSendCad,
   onSendSuper,
   onToggleScale,
+  onToggleClipboard,
   onDisconnect,
   onReconnect,
   onToggleFullscreen,
@@ -104,6 +108,16 @@ export function KvmDesktopToolbar({
           {t('kvm.superShort')}
         </Button>
         <div className="kvm-toolbar__divider" />
+        <IconButton
+          tone={clipboardOpen ? 'primary' : 'default'}
+          className={clipboardOpen ? 'kvm-icon-btn--active' : ''}
+          disabled={!connected}
+          label={t('kvm.clipboard.title')}
+          aria-pressed={clipboardOpen}
+          onClick={onToggleClipboard}
+        >
+          <Clipboard className="h-3.5 w-3.5" />
+        </IconButton>
         <IconButton
           tone={scaleToFit ? 'primary' : 'default'}
           className={scaleToFit ? 'kvm-icon-btn--active' : ''}

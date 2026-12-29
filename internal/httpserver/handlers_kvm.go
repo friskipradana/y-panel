@@ -664,6 +664,15 @@ func launchHeadlessSessionApps(display string) []int {
 	if _, err := exec.LookPath("xsetroot"); err == nil {
 		_ = exec.Command("xsetroot", "-display", display, "-solid", "#1e293b").Run()
 	}
+	if _, err := exec.LookPath("autocutsel"); err == nil {
+		// Bridge X11 PRIMARY and CLIPBOARD selections so VNC copy/paste works across X11 apps.
+		env := append(os.Environ(), "DISPLAY="+display)
+		for _, sel := range []string{"CLIPBOARD", "PRIMARY"} {
+			cmd := exec.Command("autocutsel", "-selection", sel, "-fork")
+			cmd.Env = env
+			_ = cmd.Run()
+		}
+	}
 	for _, wm := range []string{"openbox", "fluxbox", "xfwm4", "twm"} {
 		if pid := startDetachedAuxClient(wm, display); pid > 0 {
 			pids = append(pids, pid)

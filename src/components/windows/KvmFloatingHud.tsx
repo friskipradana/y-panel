@@ -2,6 +2,7 @@ import {
   ArrowLeft,
   ChevronDown,
   ChevronUp,
+  Clipboard,
   Maximize2,
   Minimize2,
   Monitor,
@@ -21,6 +22,7 @@ interface KvmFloatingHudProps {
   expanded: boolean
   pinned: boolean
   scaleToFit: boolean
+  clipboardOpen: boolean
   isFullscreen: boolean
   qualityMode: KvmQualityMode
   resolution: string
@@ -33,6 +35,7 @@ interface KvmFloatingHudProps {
   onQualityModeChange: (mode: KvmQualityMode) => void
   onResolutionChange: (resolution: string) => void
   onToggleScale: () => void
+  onToggleClipboard: () => void
   onSendCad: () => void
   onSendSuper: () => void
   onReconnect: () => void
@@ -45,6 +48,7 @@ export function KvmFloatingHud({
   expanded,
   pinned,
   scaleToFit,
+  clipboardOpen,
   isFullscreen,
   qualityMode,
   resolution,
@@ -57,6 +61,7 @@ export function KvmFloatingHud({
   onQualityModeChange,
   onResolutionChange,
   onToggleScale,
+  onToggleClipboard,
   onSendCad,
   onSendSuper,
   onReconnect,
@@ -165,6 +170,17 @@ export function KvmFloatingHud({
         </Button>
 
         <div className="kvm-hud__divider" />
+
+        <IconButton
+          tone={clipboardOpen ? 'primary' : 'default'}
+          className={clipboardOpen ? 'kvm-icon-btn--active' : ''}
+          disabled={connState !== 'connected'}
+          label={t('kvm.clipboard.title')}
+          aria-pressed={clipboardOpen}
+          onClick={onToggleClipboard}
+        >
+          <Clipboard className="h-3.5 w-3.5" />
+        </IconButton>
 
         <IconButton
           tone={scaleToFit ? 'primary' : 'default'}

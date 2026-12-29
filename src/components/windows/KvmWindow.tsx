@@ -1,8 +1,12 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import RFB from '@novnc/novnc'
+import { Clipboard, Copy, Send, X } from 'lucide-react'
 import { toast } from 'sonner'
+import { copyTextToClipboard } from '@/api/agent'
 import { createKvmToken, getKvmStatus, installKvm, resolveKvmWsUrl, setKvmResolution, startKvm, type KvmQualityMode } from '@/api/kvm'
+import { Button } from '@/components/ui/Button'
+import { IconButton } from '@/components/ui/IconButton'
 import { LoadingState } from '@/components/ui/states'
 import { useI18n } from '@/lib/i18n'
 import { useWindowStore } from '@/store/windowStore'
@@ -44,6 +48,9 @@ export function KvmWindow({ win, authenticated, standalone, accessToken, onBack 
   const [hudExpanded, setHudExpanded] = useState(true)
   const [hudPinned, setHudPinned] = useState(false)
   const [hudHovered, setHudHovered] = useState(false)
+  const [clipboardOpen, setClipboardOpen] = useState(false)
+  const [clipboardText, setClipboardText] = useState('')
+  const lastSyncedClipboardRef = useRef('')
   const desktopTokenRef = useRef<string | null>(null)
   const tokenFailedRef = useRef(false)
   const [isBrowserFullscreen, setIsBrowserFullscreen] = useState(
@@ -105,6 +112,48 @@ export function KvmWindow({ win, authenticated, standalone, accessToken, onBack 
 
   const kvmActionError = actionError || ''
 
+  const pushTextToKvm = useCallback((text: string, notify = false) => {
+    if (!rfbRef.current || !text) return false
+    lastSyncedClipboardRef.current = text
+    setClipboardText(text)
+    try {
+      rfbRef.current.clipboardPasteFrom(text)
+      if (notify) toast.success(t('kvm.clipboard.sent'))
+      return true
+    } catch {
+      return false
+    }
+  }, [t])
+
+  const syncHostClipboardToKvm = useCallback(async (notify = false) => {
+    if (typeof navigator === 'undefined' || !navigator.clipboard?.readText) {
+      if (notify) toast.info(t('kvm.clipboard.readBlocked'))
+      return
+    }
+    try {
+      const text = await navigator.clipboard.readText()
+      if (!text) {
+        if (notify) toast.info(t('kvm.clipboard.empty'))
+        return
+      }
+      if (notify || text !== lastSyncedClipboardRef.current) {
+        pushTextToKvm(text, notify)
+      }
+    } catch {
+      if (notify) toast.info(t('kvm.clipboard.readBlocked'))
+    }
+  }, [pushTextToKvm, t])
+
+  const copyRemoteClipboardToHost = useCallback(async () => {
+    if (!clipboardText) return
+    try {
+      await copyTextToClipboard(clipboardText)
+      toast.success(t('kvm.clipboard.copied'))
+    } catch {
+      toast.info(t('kvm.clipboard.readBlocked'))
+    }
+  }, [clipboardText, t])
+
   const connectRfb = useCallback(async (forceRefreshToken = false) => {
     if (!viewportRef.current) return
     if (standalone && !accessToken) {
@@ -163,6 +212,15 @@ export function KvmWindow({ win, authenticated, standalone, accessToken, onBack 
         setConnected(true)
         setConnecting(false)
         setConnectionError(null)
+        void syncHostClipboardToKvm(false)
+      })
+
+      rfb.addEventListener('clipboard', (e: Event & { detail?: { text?: string } }) => {
+        const text = e.detail?.text ?? ''
+        if (!text) return
+        lastSyncedClipboardRef.current = text
+        setClipboardText(text)
+        void copyTextToClipboard(text).catch(() => {})
       })
 
       rfb.addEventListener('disconnect', (e: Event & { detail?: { clean?: boolean } }) => {
@@ -190,7 +248,7 @@ export function KvmWindow({ win, authenticated, standalone, accessToken, onBack 
       setConnecting(false)
       setConnectionError(extractKvmErrorMessage(err, t('kvm.disconnected')))
     }
-  }, [standalone, accessToken, t])
+  }, [standalone, accessToken, syncHostClipboardToKvm, t])
 
   const resolutionMutation = useMutation({
     mutationFn: (nextRes: string) => setKvmResolution(nextRes, standalone ? accessToken : undefined),
@@ -231,10 +289,38 @@ export function KvmWindow({ win, authenticated, standalone, accessToken, onBack 
   }, [status?.enabled, status?.available, connectRfb])
 
   useEffect(() => {
-    if (!standalone || !connected || hudPinned || hudHovered || !hudExpanded) return
+    if (!connected) return
+    const onFocus = () => { void syncHostClipboardToKvm(false) }
+    const vp = viewportRef.current
+    const onPaste = (e: ClipboardEvent) => {
+      const text = e.clipboardData?.getData('text/plain') ?? ''
+      if (text) pushTextToKvm(text, false)
+    }
+    const onKeyDown = (e: KeyboardEvent) => {
+      if ((e.ctrlKey || e.metaKey) && !e.altKey && e.key.toLowerCase() === 'v') {
+        void syncHostClipboardToKvm(false)
+      }
+    }
+    const onPointerDown = () => {
+      void syncHostClipboardToKvm(false)
+    }
+    window.addEventListener('focus', onFocus)
+    vp?.addEventListener('paste', onPaste)
+    vp?.addEventListener('keydown', onKeyDown, true)
+    vp?.addEventListener('pointerdown', onPointerDown)
+    return () => {
+      window.removeEventListener('focus', onFocus)
+      vp?.removeEventListener('paste', onPaste)
+      vp?.removeEventListener('keydown', onKeyDown, true)
+      vp?.removeEventListener('pointerdown', onPointerDown)
+    }
+  }, [connected, pushTextToKvm, syncHostClipboardToKvm])
+
+  useEffect(() => {
+    if (!standalone || !connected || hudPinned || hudHovered || clipboardOpen || !hudExpanded) return
     const timer = window.setTimeout(() => setHudExpanded(false), 3500)
     return () => window.clearTimeout(timer)
-  }, [standalone, connected, hudPinned, hudHovered, hudExpanded])
+  }, [standalone, connected, hudPinned, hudHovered, clipboardOpen, hudExpanded])
 
   const handleQualityModeChange = (nextMode: KvmQualityMode) => {
     setQualityMode(nextMode)
@@ -321,6 +407,51 @@ export function KvmWindow({ win, authenticated, standalone, accessToken, onBack 
   if (status && status.enabled && !status.installed) return <KvmEmptyState kind="not-installed" {...emptyShared} />
   if (status && !status.available && !connected) return <KvmEmptyState kind="not-running" {...emptyShared} />
 
+  const clipboardPopover = clipboardOpen ? (
+    <div className="kvm-clipboard-popover" role="dialog" aria-label={t('kvm.clipboard.title')}>
+      <div className="kvm-clipboard__header">
+        <span className="kvm-clipboard__title">
+          <Clipboard className="h-3.5 w-3.5" />
+          <span>{t('kvm.clipboard.title')}</span>
+        </span>
+        <IconButton label={t('common.close')} onClick={() => setClipboardOpen(false)}>
+          <X className="h-3.5 w-3.5" />
+        </IconButton>
+      </div>
+      <p className="kvm-clipboard__hint">{t('kvm.clipboard.hint')}</p>
+      <textarea
+        className="kvm-clipboard__input"
+        value={clipboardText}
+        onChange={(e) => setClipboardText(e.target.value)}
+        placeholder={t('kvm.clipboard.placeholder')}
+        rows={5}
+      />
+      <div className="kvm-clipboard__actions">
+        <Button variant="outline" size="sm" onClick={() => void syncHostClipboardToKvm(true)}>
+          {t('kvm.clipboard.pasteFromHost')}
+        </Button>
+        <Button
+          variant="outline"
+          size="sm"
+          icon={<Copy className="h-3 w-3" />}
+          disabled={!clipboardText}
+          onClick={() => void copyRemoteClipboardToHost()}
+        >
+          {t('kvm.clipboard.copyToHost')}
+        </Button>
+        <Button
+          variant="primary"
+          size="sm"
+          icon={<Send className="h-3 w-3" />}
+          disabled={!connected || !clipboardText}
+          onClick={() => pushTextToKvm(clipboardText, true)}
+        >
+          {t('kvm.clipboard.sendToKvm')}
+        </Button>
+      </div>
+    </div>
+  ) : null
+
   if (standalone) {
     const connState: 'connecting' | 'connected' | 'disconnected' = connected
       ? 'connected'
@@ -346,12 +477,15 @@ export function KvmWindow({ win, authenticated, standalone, accessToken, onBack 
           onQualityModeChange={handleQualityModeChange}
           onResolutionChange={(nextRes) => resolutionMutation.mutate(nextRes)}
           onToggleScale={handleToggleScale}
+          clipboardOpen={clipboardOpen}
+          onToggleClipboard={() => setClipboardOpen((v) => !v)}
           onSendCad={handleSendCad}
           onSendSuper={handleSendSuper}
           onReconnect={() => void connectRfb(true)}
           onToggleFullscreen={handleToggleBrowserFullscreen}
           onBack={onBack}
         />
+        {clipboardPopover}
         <div
           ref={viewportRef}
           className="kvm-viewport kvm-viewport--fullscreen"
@@ -375,6 +509,7 @@ export function KvmWindow({ win, authenticated, standalone, accessToken, onBack 
         resolutionOptions={resolutionOptions}
         resolvingResolution={resolutionMutation.isPending}
         scaleToFit={scaleToFit}
+        clipboardOpen={clipboardOpen}
         hasWindow={Boolean(win)}
         isFullscreen={isFullscreen}
         t={t}
@@ -383,12 +518,14 @@ export function KvmWindow({ win, authenticated, standalone, accessToken, onBack 
         onSendCad={handleSendCad}
         onSendSuper={handleSendSuper}
         onToggleScale={handleToggleScale}
+        onToggleClipboard={() => setClipboardOpen((v) => !v)}
         onDisconnect={handleDisconnect}
         onReconnect={() => void connectRfb(true)}
         onToggleFullscreen={() => {
           if (win) toggleFullscreen(win.id)
         }}
       />
+      {clipboardPopover}
       <div ref={viewportRef} className="kvm-viewport" tabIndex={0} aria-label={t('kvm.title')} />
     </div>
   )
