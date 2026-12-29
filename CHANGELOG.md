@@ -2,6 +2,15 @@
 
 Semua perubahan penting pada Reneo dicatat di berkas ini.
 
+## [1.93.17] - 2026-12-29
+
+Support DBX MCP proxy (/dbx/mcp) and dbx-mcp-server API token login.
+
+### Fitur baru
+- **dbx:** Support DBX MCP proxy (/dbx/mcp) and dbx-mcp-server API token login ([`d08662d`](https://github.com/friskipradana/y-panel/commit/d08662d))
+
+**Semua perubahan**: https://github.com/friskipradana/y-panel/compare/v1.93.16...v1.93.17
+
 ## [1.93.16] - 2026-12-29
 
 Implement proxy for DBX MCP endpoint.
