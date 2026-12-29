@@ -2,6 +2,15 @@
 
 Semua perubahan penting pada Reneo dicatat di berkas ini.
 
+## [1.93.15] - 2026-12-29
+
+Auto-grant CREATEDB to panel PostgreSQL role and update runtime DB labels.
+
+### Perbaikan
+- **database:** Auto-grant CREATEDB to panel PostgreSQL role and update runtime DB labels ([`69c0a17`](https://github.com/friskipradana/y-panel/commit/69c0a17))
+
+**Semua perubahan**: https://github.com/friskipradana/y-panel/compare/v1.93.14...v1.93.15
+
 ## [1.93.14] - 2026-12-25
 
 Implement sqlite viewer window.
