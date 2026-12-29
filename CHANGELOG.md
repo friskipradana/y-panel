@@ -2,6 +2,15 @@
 
 Semua perubahan penting pada Reneo dicatat di berkas ini.
 
+## [1.93.16] - 2026-12-29
+
+Implement proxy for DBX MCP endpoint.
+
+### Fitur baru
+- **api:** Implement proxy for DBX MCP endpoint ([`7bdb740`](https://github.com/friskipradana/y-panel/commit/7bdb740))
+
+**Semua perubahan**: https://github.com/friskipradana/y-panel/compare/v1.93.15...v1.93.16
+
 ## [1.93.15] - 2026-12-29
 
 Auto-grant CREATEDB to panel PostgreSQL role and update runtime DB labels.
