@@ -2,6 +2,15 @@
 
 Semua perubahan penting pada Reneo dicatat di berkas ini.
 
+## [1.93.18] - 2026-12-29
+
+Add KVM clipboard synchronization and management.
+
+### Fitur baru
+- **ui:** Add KVM clipboard synchronization and management ([`d484645`](https://github.com/friskipradana/y-panel/commit/d484645))
+
+**Semua perubahan**: https://github.com/friskipradana/y-panel/compare/v1.93.17...v1.93.18
+
 ## [1.93.17] - 2026-12-29
 
 Support DBX MCP proxy (/dbx/mcp) and dbx-mcp-server API token login.
