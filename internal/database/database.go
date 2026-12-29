@@ -67,6 +67,7 @@ func New(cfg Config) *Manager {
 	manager.db = db
 	manager.connector = connector
 	manager.setConnected(true)
+	manager.EnsureRoleCreateDB()
 
 	if err := manager.ensureSchema(); err != nil {
 		manager.setError(fmt.Sprintf("ensure schema failed: %v", err))

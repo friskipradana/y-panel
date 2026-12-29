@@ -266,6 +266,7 @@ func (s *Server) handlePanelDatabaseDbx(w http.ResponseWriter, r *http.Request) 
 		s.writeJSON(w, http.StatusServiceUnavailable, jsonResponse{"error": "panel database is not connected"})
 		return
 	}
+	s.database.EnsureRoleCreateDB()
 	_, _, dbname, _, _, ok := s.database.ConnectionDetails()
 	if !ok {
 		s.writeJSON(w, http.StatusInternalServerError, jsonResponse{"error": "panel database credentials unavailable"})
