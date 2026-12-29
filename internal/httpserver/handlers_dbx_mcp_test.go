@@ -6,6 +6,7 @@ import (
 	"net/http/httptest"
 	"strings"
 	"testing"
+	"time"
 
 	"github.com/friskipradana/panel-desktop-ui/internal/config"
 )
@@ -75,5 +76,46 @@ func TestDbxMCPProxyAuthAndForwarding(t *testing.T) {
 	}
 	if gotQuery != "foo=baz" {
 		t.Fatalf("expected token query param stripped, got %q", gotQuery)
+	}
+}
+
+func TestDbxClientCookieSignAndVerify(t *testing.T) {
+	s := &Server{cfg: config.Config{EncryptionKey: "0123456789abcdef0123456789abcdef"}}
+	val := s.signDbxClientCookie("abc123hash", time.Now().Add(time.Hour).Unix())
+	hash, ok := s.verifyDbxClientCookie(val)
+	if !ok || hash != "abc123hash" {
+		t.Fatalf("expected valid cookie, got hash=%q ok=%v", hash, ok)
+	}
+	if _, ok := s.verifyDbxClientCookie(val + "tamper"); ok {
+		t.Fatal("expected tampered cookie to fail verification")
+	}
+	expired := s.signDbxClientCookie("abc123hash", time.Now().Add(-time.Minute).Unix())
+	if _, ok := s.verifyDbxClientCookie(expired); ok {
+		t.Fatal("expected expired cookie to fail verification")
+	}
+}
+
+func TestDbxAuthMiddlewareUnauthCheckAndBadLogin(t *testing.T) {
+	s := &Server{cfg: config.Config{EncryptionKey: "0123456789abcdef0123456789abcdef"}}
+	handler := s.dbxAuthMiddleware(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
+		w.WriteHeader(http.StatusOK)
+	}))
+
+	checkReq := httptest.NewRequest(http.MethodGet, "/dbx/panel/api/auth/check", nil)
+	checkRec := httptest.NewRecorder()
+	handler.ServeHTTP(checkRec, checkReq)
+	if checkRec.Code != http.StatusOK {
+		t.Fatalf("expected 200 on unauth check, got %d", checkRec.Code)
+	}
+	body := checkRec.Body.String()
+	if !strings.Contains(body, `"authenticated":false`) || !strings.Contains(body, `"required":true`) {
+		t.Fatalf("unexpected auth/check body: %s", body)
+	}
+
+	loginReq := httptest.NewRequest(http.MethodPost, "/dbx/panel/api/auth/login", strings.NewReader(`{"password":"wrong"}`))
+	loginRec := httptest.NewRecorder()
+	handler.ServeHTTP(loginRec, loginReq)
+	if loginRec.Code != http.StatusUnauthorized {
+		t.Fatalf("expected 401 on invalid login password, got %d", loginRec.Code)
 	}
 }

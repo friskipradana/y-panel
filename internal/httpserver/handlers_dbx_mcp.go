@@ -1,7 +1,14 @@
 package httpserver
 
 import (
+	"context"
+	"crypto/hmac"
+	"crypto/sha256"
 	"crypto/subtle"
+	"encoding/hex"
+	"encoding/json"
+	"fmt"
+	"io"
 	"net"
 	"net/http"
 	"net/http/httputil"
@@ -10,8 +17,10 @@ import (
 	"path"
 	"strconv"
 	"strings"
+	"time"
 
 	"github.com/friskipradana/panel-desktop-ui/internal/auth"
+	"github.com/friskipradana/panel-desktop-ui/internal/database"
 )
 
 // handleDbxMCP proxies DBX's native Streamable HTTP MCP endpoint (/dbx/mcp)
@@ -124,5 +133,120 @@ func (s *Server) newDbxMCPHandler(baseURL func() string, ensure bool) http.Handl
 			},
 		}
 		proxy.ServeHTTP(w, r)
+	})
+}
+
+const dbxClientCookieName = "dbx_session"
+
+func (s *Server) signDbxClientCookie(tokenHash string, exp int64) string {
+	payload := fmt.Sprintf("%s.%d", tokenHash, exp)
+	mac := hmac.New(sha256.New, []byte(s.cfg.EncryptionKey))
+	mac.Write([]byte("reneo-dbx-client-cookie:"))
+	mac.Write([]byte(payload))
+	return payload + "." + hex.EncodeToString(mac.Sum(nil))
+}
+
+func (s *Server) verifyDbxClientCookie(val string) (string, bool) {
+	parts := strings.Split(val, ".")
+	if len(parts) != 3 {
+		return "", false
+	}
+	tokenHash, expStr, sigHex := parts[0], parts[1], parts[2]
+	if tokenHash == "" || sigHex == "" {
+		return "", false
+	}
+	exp, err := strconv.ParseInt(expStr, 10, 64)
+	if err != nil || exp <= time.Now().Unix() {
+		return "", false
+	}
+	expected := s.signDbxClientCookie(tokenHash, exp)
+	if subtle.ConstantTimeCompare([]byte(val), []byte(expected)) != 1 {
+		return "", false
+	}
+	return tokenHash, true
+}
+
+func (s *Server) userFromDbxClientCookie(r *http.Request) *database.User {
+	if s.database == nil {
+		return nil
+	}
+	c, err := r.Cookie(dbxClientCookieName)
+	if err != nil || c.Value == "" {
+		return nil
+	}
+	tokenHash, ok := s.verifyDbxClientCookie(c.Value)
+	if !ok {
+		return nil
+	}
+	u, _, found := s.database.GetAPITokenUser(tokenHash)
+	if !found || u == nil {
+		return nil
+	}
+	return u
+}
+
+// dbxAuthMiddleware lets dbx-mcp-server (DBX_WEB_URL + DBX_WEB_PASSWORD) authenticate against
+// /dbx/ using a Reneo API token (ypat_...), while keeping browser session and Bearer auth intact.
+func (s *Server) dbxAuthMiddleware(next http.Handler) http.Handler {
+	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		clean := path.Clean(r.URL.Path)
+		if strings.HasSuffix(r.URL.Path, "/") && !strings.HasSuffix(clean, "/") {
+			clean += "/"
+		}
+		_, inner, _ := dbxSplitScopedPath(clean)
+
+		if inner == "/api/auth/login" && r.Method == http.MethodPost {
+			defer r.Body.Close()
+			var req struct {
+				Password string `json:"password"`
+			}
+			if err := json.NewDecoder(io.LimitReader(r.Body, 8<<10)).Decode(&req); err != nil {
+				s.writeJSON(w, http.StatusBadRequest, jsonResponse{"error": "invalid login payload"})
+				return
+			}
+			token := strings.TrimSpace(req.Password)
+			if !strings.HasPrefix(token, "ypat_") || s.database == nil {
+				s.writeJSON(w, http.StatusUnauthorized, jsonResponse{"error": "invalid API token"})
+				return
+			}
+			tokenHash := hashAPIToken(token)
+			u, _, ok := s.database.GetAPITokenUser(tokenHash)
+			if !ok || u == nil {
+				s.writeJSON(w, http.StatusUnauthorized, jsonResponse{"error": "invalid API token"})
+				return
+			}
+			exp := time.Now().Add(24 * time.Hour)
+			http.SetCookie(w, &http.Cookie{
+				Name:     dbxClientCookieName,
+				Value:    s.signDbxClientCookie(tokenHash, exp.Unix()),
+				Path:     "/dbx",
+				HttpOnly: true,
+				SameSite: http.SameSiteLaxMode,
+				Secure:   requestIsHTTPS(r),
+				Expires:  exp,
+			})
+			s.writeJSON(w, http.StatusOK, jsonResponse{"authenticated": true, "ok": true})
+			return
+		}
+
+		if u := s.userFromDbxClientCookie(r); u != nil {
+			next.ServeHTTP(w, r.WithContext(context.WithValue(r.Context(), ctxUser, u)))
+			return
+		}
+
+		if inner == "/api/auth/check" && r.Method == http.MethodGet {
+			_, cookieErr := requestSessionCookie(r)
+			hasBearer := strings.HasPrefix(strings.TrimSpace(r.Header.Get("Authorization")), "Bearer ")
+			if cookieErr != nil && !hasBearer {
+				s.writeJSON(w, http.StatusOK, jsonResponse{
+					"authenticated":  false,
+					"required":       true,
+					"setup_required": false,
+				})
+				return
+			}
+		}
+
+		s.requireAuthV2(next).ServeHTTP(w, r)
 	})
 }
