@@ -286,6 +286,8 @@ func (s *Server) routes() {
 	s.mux.Handle("/adminer", s.requireAuthV2(s.adminerProxy()))
 	s.mux.Handle("/adminer/", s.requireAuthV2(s.adminerProxy()))
 	s.mux.Handle("GET /api/v1/db-open-dbx/{key}", s.requireAuthV2(http.HandlerFunc(s.handleDatabaseDbx)))
+	s.mux.HandleFunc("/dbx/mcp", s.handleDbxMCP)
+	s.mux.HandleFunc("/dbx/mcp/", s.handleDbxMCP)
 	s.mux.Handle("/dbx", s.requireAuthV2(s.dbxProxy()))
 	s.mux.Handle("/dbx/", s.requireAuthV2(s.dbxProxy()))
 	s.mux.Handle("GET /api/v1/db-open-whodb/{key}", s.requireAuthV2(http.HandlerFunc(s.handleDatabaseWhodb)))

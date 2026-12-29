@@ -40,7 +40,7 @@ const (
 	// dbxSetupLabel says how the container was made; one made another way (an older version of the panel started it open
 	// on every address and without a password) is replaced
 	dbxSetupLabel = "reneo.dbx.setup"
-	dbxSetup      = "2-loopback-password"
+	dbxSetup      = "3-loopback-password-mcp"
 )
 
 var dbxEnsureMu sync.Mutex
@@ -67,6 +67,14 @@ func (s *Server) dbxPassword() string {
 	mac := hmac.New(sha256.New, []byte(s.cfg.EncryptionKey))
 	mac.Write([]byte("reneo-dbx-password"))
 	return hex.EncodeToString(mac.Sum(nil))[:40]
+}
+
+// dbxMcpToken is the internal bearer token passed to DBX's built-in HTTP MCP server.
+// Only the panel proxy holds it; external MCP clients authenticate to Reneo instead.
+func (s *Server) dbxMcpToken() string {
+	mac := hmac.New(sha256.New, []byte(s.cfg.EncryptionKey))
+	mac.Write([]byte("reneo-dbx-mcp-token"))
+	return hex.EncodeToString(mac.Sum(nil))[:48]
 }
 
 // retireOpenDbx removes a DBX container made by an older version of the panel, which listened on every address without a
@@ -127,6 +135,8 @@ func (s *Server) ensureDbx(ctx context.Context) error {
 			"-e", "DBX_BIND_ADDR=127.0.0.1",
 			"-e", "DBX_PUBLIC_BASE_PATH=/dbx",
 			"-e", "DBX_PASSWORD=" + s.dbxPassword(),
+			"-e", "DBX_WEB_MCP_TOKEN=" + s.dbxMcpToken(),
+			"-e", "DBX_WEB_MCP_ALLOWED_HOSTS=127.0.0.1:" + port + ",localhost:" + port,
 			dbxImage,
 		}
 		if out, runErr := dockerOutput(ctx, args...); runErr != nil {
